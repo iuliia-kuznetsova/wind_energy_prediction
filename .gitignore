@@ -1,5 +1,6 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
+.ipynb_checkpoints/
 *.py[codz]
 *$py.class
 
@@ -150,6 +151,7 @@ activemq-data/
 *.sage.py
 
 # Environments
+.venv_wind_energy
 .env
 .envrc
 .venv
@@ -221,3 +223,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Data
+data/
+data_processed/
+data_raw/
+data_interim/
+data_final/
+*.csv
+*.parquet
+.json
+.xml
+.yaml
+.yml
+
+# Running logs
+logs/
