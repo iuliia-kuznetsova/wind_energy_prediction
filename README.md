@@ -28,7 +28,8 @@ Keep in mind that this cleaning was made for power curve analysis, so it likely 
 - for anomaly detection, the abnormal points we want to find may already be removed, so we may need the original (uncleaned) data and the events data.
 
 Data is on Iuliia's Google Drive:
-https://drive.google.com/drive/folders/1DjdcRpnces55ngT7pm-yk9F7N-RuGr_Y
+https://drive.google.com/drive/folders/1XbE3b0RjjDCc3cDbSxDAWFdj8JBQByYy?usp=sharing
+
 
 
 
