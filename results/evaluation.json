@@ -1,0 +1,42 @@
+{
+  "val": {
+    "stage1_power": {
+      "rows": 181807,
+      "mae": 42.7346,
+      "rmse": 60.269,
+      "bias": 10.7276
+    },
+    "stage2_availability_factor": {
+      "rows": 261977,
+      "mae": 0.0503,
+      "rmse": 0.0961,
+      "bias": 0.0022
+    },
+    "delivered_power": {
+      "rows": 261977,
+      "mae": 39.1854,
+      "rmse": 60.3367,
+      "bias": -10.5592
+    }
+  },
+  "test": {
+    "stage1_power": {
+      "rows": 31514,
+      "mae": 47.2695,
+      "rmse": 65.9254,
+      "bias": 26.6266
+    },
+    "stage2_availability_factor": {
+      "rows": 52604,
+      "mae": 0.0485,
+      "rmse": 0.0864,
+      "bias": 0.0059
+    },
+    "delivered_power": {
+      "rows": 52604,
+      "mae": 38.719,
+      "rmse": 63.9216,
+      "bias": -3.7593
+    }
+  }
+}

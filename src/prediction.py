@@ -1,0 +1,91 @@
+"""
+
+Apply the two saved models.
+
+Stage 1 predicts available power on the stage 1 validation and test rows.
+Stage 2 predicts the availability factor on the stage 2 validation and test rows.
+Delivered power is the product of available power and the predicted factor.
+
+"""
+
+from __future__ import annotations
+
+import logging
+import sys
+from pathlib import Path
+
+import joblib
+import polars as pl
+
+if str(Path(__file__).resolve().parents[1]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.data_preprocessing import PREP_DIR
+from src.features_engineering_stage1 import turbine_id
+from src.features_engineering_stage2 import FEATURES_STAGE2_PATH
+from src.logging_setup import setup_logging
+from src.modelling_stage1 import MODEL_PATH as STAGE1_MODEL_PATH
+from src.modelling_stage1 import predict_values
+from src.modelling_stage2 import MODEL_PATH as STAGE2_MODEL_PATH
+
+log = logging.getLogger("prediction")
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS_DIR = ROOT / "results"
+
+
+def _load(path: Path) -> dict:
+    if not path.exists():
+        raise FileNotFoundError(f"Missing {path}")
+    return joblib.load(path)
+
+
+def run() -> int:
+    setup_logging("prediction")
+    stage1 = _load(STAGE1_MODEL_PATH)
+    stage2 = _load(STAGE2_MODEL_PATH)
+    if not FEATURES_STAGE2_PATH.exists():
+        raise FileNotFoundError(f"Missing {FEATURES_STAGE2_PATH}")
+    truth = pl.read_parquet(FEATURES_STAGE2_PATH).select(
+        "timestamp",
+        turbine_id(),
+        "power_actual",
+        "power_available",
+    )
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    for split in ("val", "test"):
+        stage1_rows = pl.read_parquet(PREP_DIR / f"stage1_{split}.parquet")
+        power_pred = predict_values(stage1["model"], stage1_rows, stage1["features"], upper=None)
+        stage1_out = stage1_rows.select("timestamp", "turbine_id", "power_actual").with_columns(
+            pl.Series("power_pred", power_pred)
+        )
+        stage1_path = RESULTS_DIR / f"stage1_{split}_predictions.parquet"
+        stage1_out.write_parquet(stage1_path)
+        log.info("wrote %s  %s rows", stage1_path.name, f"{stage1_out.height:,}")
+
+        stage2_rows = pl.read_parquet(PREP_DIR / f"stage2_{split}.parquet").with_columns(
+            pl.col("turbine_id").cast(pl.Utf8)
+        )
+        factor_pred = predict_values(stage2["model"], stage2_rows, stage2["features"], upper=1.0)
+        forecast = (
+            stage2_rows.select("timestamp", "turbine_id", "availability_factor")
+            .with_columns(pl.Series("availability_factor_pred", factor_pred))
+            .join(
+                truth.with_columns(pl.col("turbine_id").cast(pl.Utf8)),
+                on=["timestamp", "turbine_id"],
+                how="left",
+            )
+            .with_columns((pl.col("power_available") * pl.col("availability_factor_pred")).alias("power_pred"))
+        )
+        forecast_path = RESULTS_DIR / f"forecast_{split}.parquet"
+        forecast.write_parquet(forecast_path)
+        log.info("wrote %s  %s rows", forecast_path.name, f"{forecast.height:,}")
+    return 0
+
+
+def main() -> int:
+    return run()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
