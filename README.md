@@ -1,9 +1,17 @@
 # Wind turbine power prediction on open SCADA data
 The final project at AI Intermediate course ReDI School Copenhagen.
 
+
 ## Data
-We agreed to use the cleaned Kelmarsh dataset.
-The original Kelmarsh dataset is an open SCADA (supervisory control and data acquisition) dataset from a real UK wind farm, widely used as a benchmark for wind power forecasting and turbine anomaly detection.
+We agreed to use the Kelmarsh data - dataset from a real UK wind farm, widely used as a benchmark for wind power forecasting and turbine anomaly detection, - although it exists in several versions:
+- The original Kelmarsh dataset 
+The original data is an open SCADA (supervisory control and data acquisition), it's the operator's raw, higher-resolution, higher-dimensional data. 
+- The Zenodo dataset 
+This data is a curated, public, 10-minute release derived from Kelmarsh's original SCADA, it's aggregated, renamed, subsetted, and partly flagged data.
+- Cleaned data 
+This data is a result of running the code of this repo
+https://github.com/kwwaleszczynski-del/wind-power-curve-kelmarsh/tree/main
+It's data of normal operation, it's cleaned from downtime, curtailment and outlier rows.
 
 ### Original data
 Data comes from the Kelmarsh wind farm in Northamptonshire, UK (12.3 MW in total), and covers six Senvion MM92 turbines of the same type (2.05 MW each). 
@@ -19,36 +27,33 @@ The core contents are:
 Each turbine has around 298 time-series signals, including wind speed, power output, rotor speed, temperature, and other operational parameters. Not all signals are available across the entire period.
 
 ### Cleaned data
-For our project we will use the pre-cleaned Kelmarsh dataset.
-Data cleaning was done by running the code of this repo, which covers 2016–2021 only:
-https://github.com/kwwaleszczynski-del/wind-power-curve-kelmarsh/tree/main
+For our project we agreed to use the preprocessed Zenodo dataset or cleaned dataset.
 
-Keep in mind that this cleaning was made for power curve analysis, so it likely removes downtime, curtailment and outlier rows. This matters for both tasks below:
-- for forecasting, removed rows leave gaps in the 10-minute time series, which we have to handle when building look-back windows;
-- for anomaly detection, the abnormal points we want to find may already be removed, so we may need the original (uncleaned) data and the events data.
+Link to the Zenodo dataset:
+https://zenodo.org/records/5841834
 
-Data is on Iuliia's Google Drive:
+Link to cleaned data on Iuliia's Google Drive:
 https://drive.google.com/drive/folders/1XbE3b0RjjDCc3cDbSxDAWFdj8JBQByYy?usp=sharing
 
 
-
-
 ## The modelling task
-Let’s agree on the exact task in the Slack group or on a Zoom call.
-There are several possible modelling tasks:
-- wind power forecasting
-The Kelmarsh dataset is usually treated as a supervised time-series forecasting problem: the model receives a look-back window of past observations and predicts future values. The most common version is wind power forecasting, where the target is power output at horizons such as the next 10 minutes, the next hour, or the next day. 
-- anomaly detection 
-A second common use is anomaly detection: the model learns normal turbine behaviour and flags deviations from it. Event and alarm data can provide labels or additional context for interpreting those deviations.
-
+The modelling task is to predict next 10-minutes-interval wind power production (output) at Turbine 2.
+It's a supervised time-series forecasting problem: the model receives a look-back window of past observations and predicts future values.
 
 
 ## The target variable
-For the wind power forecasting task the main target is the turbine’s power output, or the whole farm’s power output, predicted over a chosen future horizon (the next 10 minutes, the next hour, or the next day).
-For the anomaly detection task there are two options:
-- unsupervised: the model predicts a normal signal (for example, power from wind speed), and the error between predicted and actual values is used as an anomaly score; there is no target label;
-- supervised: the target is an anomaly label (normal / abnormal), which we would have to create from the events/alarms data.
+The target is Power in Kw produced over 10-minutes interval at Turbine 2.
 
+
+## Data splitting
+As the data is time-series strong boundaries of train, validation, test set are used:
+- train on years up to 2022 (including)
+- validate on 2023
+- test on 2024
+
+
+## Metrics
+Metric to evaluate quality of the model is MAE (mean absolute error) - the average size of the difference between predicted and actual values.
 
 
 ## Our rules
