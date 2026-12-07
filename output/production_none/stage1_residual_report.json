@@ -1,0 +1,46 @@
+{
+  "features": [
+    "ws_bin",
+    "wind_speed",
+    "air_density",
+    "season",
+    "turbine_id"
+  ],
+  "best_iteration": 30,
+  "tree_count": 31,
+  "train_oof_before": {
+    "rows": 961200,
+    "mae": 42.5035,
+    "bias": -10.7162,
+    "pred_min": 0.0,
+    "pred_max": 2075.93
+  },
+  "train_oof_after": {
+    "rows": 961200,
+    "mae": 41.5537,
+    "bias": -0.0003,
+    "pred_min": 4.96,
+    "pred_max": 2094.24
+  },
+  "val_before": {
+    "rows": 181807,
+    "mae": 41.5412,
+    "bias": 1.1125,
+    "pred_min": 0.0,
+    "pred_max": 2062.46
+  },
+  "val_after": {
+    "rows": 181807,
+    "mae": 42.4442,
+    "bias": 11.8439,
+    "pred_min": 4.96,
+    "pred_max": 2080.64
+  },
+  "published_calibrated": {
+    "min": 0.0,
+    "max": 2119.94,
+    "mean": 601.96,
+    "std": 608.82
+  },
+  "model": "models/stage1_residual.joblib"
+}

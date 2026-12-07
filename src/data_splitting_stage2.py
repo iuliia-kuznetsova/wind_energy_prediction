@@ -24,17 +24,17 @@ import polars as pl
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.config import MIN_DENOM_FRAC, NESO_PRESET_FULL, RATED_KW, SETTINGS
 from src.data_preprocessing import (
     DEFAULT_EXCLUDE_TEST,
     DEFAULT_EXCLUDE_TRAIN,
     PREP_DIR,
-    RATED_KW,
     TRAIN_END,
     VAL_END,
     turbine_id_list,
 )
 from src.features_engineering_stage1 import turbine_id, year_list
-from src.features_engineering_stage2 import AVAIL_MIN_FRACTION, FEATURES_STAGE2_PATH, STAGE2_COLUMNS
+from src.features_engineering_stage2 import FEATURES_STAGE2_PATH, STAGE2_COLUMNS
 from src.logging_setup import setup_logging
 
 log = logging.getLogger("data_splitting_stage2")
@@ -47,6 +47,7 @@ def stage2_frame(df: pl.DataFrame) -> pl.DataFrame:
         pl.col("timestamp"),
         turbine_id(),
         "availability_factor",
+        "availability_correction",
         "month",
         "week",
         "hour",
@@ -86,8 +87,11 @@ def stage2_frame(df: pl.DataFrame) -> pl.DataFrame:
         "maintenance_flag",
         "constraint_flag",
         "days_since_last_stop",
+        "recent_stop_count_6h",
         "recent_stop_count_24h",
+        "current_stop_duration_hours",
         "time_since_last_curtailment",
+        *NESO_PRESET_FULL,
     ).select(STAGE2_COLUMNS)
 
 
@@ -121,37 +125,47 @@ def filter_excluded_turbines(
 
 
 def clipping_report(df: pl.DataFrame) -> dict:
-    threshold = AVAIL_MIN_FRACTION * RATED_KW
-    raw = pl.col("power_actual") / pl.col("power_available")
+    threshold = MIN_DENOM_FRAC * RATED_KW
+    ratio_max = SETTINGS.ratio_max
+    raw = pl.col("power_actual") / pl.col("power_available").clip(lower_bound=1e-6)
     above = (
         pl.col("power_available").is_not_null()
         & pl.col("power_actual").is_not_null()
-        & (pl.col("power_available") > threshold)
+        & (pl.col("power_available") >= threshold)
     )
     stats = df.select(
         pl.len().alias("rows"),
         above.sum().alias("rows_above_threshold"),
         (above & (raw < 0)).sum().alias("clipped_to_0"),
-        (above & (raw > 1)).sum().alias("clipped_to_1"),
+        (above & (raw > 1)).sum().alias("raw_above_1"),
+        (above & (raw > ratio_max)).sum().alias("clipped_to_ratio_max"),
         (above & (pl.col("power_actual") > pl.col("power_available"))).sum().alias("actual_above_available"),
-        (pl.col("power_available").is_not_null() & (pl.col("power_available") <= threshold)).sum().alias("low_wind_guard"),
-        pl.col("availability_factor").is_null().sum().alias("target_null"),
+        (pl.col("power_available").is_not_null() & (pl.col("power_available") < threshold)).sum().alias("low_wind_guard"),
+        pl.col("availability_correction").is_null().sum().alias("target_null"),
+        (pl.col("availability_correction") > 1).sum().alias("correction_gt_1"),
     ).row(0, named=True)
     above_n = int(stats["rows_above_threshold"])
+    labelled = max(df.height - int(stats["target_null"]), 1)
     return {
         "threshold_kw": threshold,
+        "ratio_max": ratio_max,
         "rows": int(stats["rows"]),
         "rows_above_threshold": above_n,
         "clipped_to_0": int(stats["clipped_to_0"]),
-        "clipped_to_1": int(stats["clipped_to_1"]),
-        "share_clipped_to_1_among_stable_ratios": None if above_n == 0 else round(int(stats["clipped_to_1"]) / above_n, 6),
+        "raw_above_1": int(stats["raw_above_1"]),
+        "share_raw_above_1_among_stable_ratios": None if above_n == 0 else round(int(stats["raw_above_1"]) / above_n, 6),
+        "clipped_to_ratio_max": int(stats["clipped_to_ratio_max"]),
         "actual_above_available": int(stats["actual_above_available"]),
+        "share_actual_above_available": round(int(stats["actual_above_available"]) / max(df.height, 1), 6),
         "low_wind_guard_rows": int(stats["low_wind_guard"]),
         "target_null": int(stats["target_null"]),
-        "power_available_source": "stage 1 model prediction",
+        "correction_gt_1": int(stats["correction_gt_1"]),
+        "share_correction_gt_1": round(int(stats["correction_gt_1"]) / labelled, 6),
+        "power_available_source": "stage 1 model prediction (OOF on the training period)",
         "note": (
-            "Clipping at 1 means actual power exceeded the stage 1 prediction of available power. "
-            "That hides stage-1 error in the ratio and is counted separately as actual_above_available."
+            "availability_factor is [0, 1] for reporting. availability_correction is "
+            f"[0, {ratio_max}] and is the stage 2 target. Values above 1 correct "
+            "stage 1 under-prediction, not physical availability above 100%."
         ),
     }
 

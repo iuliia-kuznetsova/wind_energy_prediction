@@ -75,6 +75,7 @@ def stage1_frame(df: pl.DataFrame) -> pl.DataFrame:
             "day_of_year_sin",
             "day_of_year_cos",
             pl.col("ws").alias("wind_speed"),
+            "ws_capped",
             "wind_direction_sin",
             "wind_direction_cos",
             pl.col("temp_c").alias("air_temperature"),

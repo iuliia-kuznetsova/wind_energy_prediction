@@ -15,7 +15,7 @@
 
     Usage:
         python -m src.main
-        python -m src.main --skip-preprocessing
+        python -m src.main --skip-preprocessing --skip-features-stage1 --skip-split-stage1 --skip-model-stage1 --skip-features-stage2 --skip-split-stage2 --skip-model-stage2 --skip-prediction --skip-evaluating
 '''
 
 import argparse
@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.config import RATIO_MAX, configure_run
 from src.data_preprocessing import (
     DEFAULT_EXCLUDE_TEST,
     DEFAULT_EXCLUDE_TRAIN,
@@ -39,6 +40,7 @@ from src.features_engineering_stage1 import DEFAULT_EXCLUDE_YEARS, run as run_fe
 from src.features_engineering_stage2 import run as run_features_stage2
 from src.logging_setup import setup_logging
 from src.mlflow_tracking import pipeline_run
+from src.modelling_stage1 import publish_power_available
 from src.modelling_stage1 import run as run_model_stage1
 from src.modelling_stage2 import run as run_model_stage2
 from src.prediction import run as run_prediction
@@ -86,6 +88,19 @@ def parse_args(argv: list | None = None) -> argparse.Namespace:
         metavar='IDS',
         help='Turbines left out of the test files. Default: 1,3,4,5,6.',
     )
+    parser.add_argument(
+        '--stage1-cap',
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help='Clip stage 1 predictions at TECH_MAX_KW (default: on). Use --no-stage1-cap to disable.',
+    )
+    parser.add_argument(
+        '--ratio-max',
+        type=float,
+        default=RATIO_MAX,
+        help='Upper clip for availability_correction. Default: 1.25.',
+    )
+    parser.add_argument('--run-name', default='pipeline', help='MLflow run name and output/ subfolder.')
     return parser.parse_args() if argv is None else parser.parse_args(argv)
 
 
@@ -98,7 +113,8 @@ def _step(name: str, code: int) -> None:
 def _run_model_steps_body(args: argparse.Namespace) -> None:
     '''Stage 1 model, stage 2 features and model, prediction, and evaluation.'''
     if args.skip_model_stage1:
-        logger.info('STEP 5: Skipping stage 1 modelling')
+        logger.info('STEP 5: Skipping stage 1 modelling; reapplying the current prediction cap')
+        publish_power_available()
         logger.info('STEP 5 DONE')
     else:
         logger.info('STEP 5: Modelling on stage 1')
@@ -108,7 +124,7 @@ def _run_model_steps_body(args: argparse.Namespace) -> None:
         logger.info('STEP 6: Skipping feature engineering for stage 2')
         logger.info('STEP 6 DONE')
     else:
-        logger.info('STEP 6: Feature engineering for stage 2')
+        logger.info('STEP 6: Feature engineering for stage 2 (includes NESO demand join)')
         _step('STEP 6', run_features_stage2())
 
     if args.skip_split_stage2:
@@ -150,7 +166,10 @@ def _run_model_steps(args: argparse.Namespace) -> None:
         "exclude_years": args.exclude_years,
         "exclude_train": args.exclude_train,
         "exclude_test": args.exclude_test,
-    }):
+        "apply_stage1_cap": args.stage1_cap,
+        "ratio_max": args.ratio_max,
+        "run_name": args.run_name,
+    }, run_name=args.run_name):
         _run_model_steps_body(args)
 
 
@@ -199,6 +218,7 @@ def run_full_pipeline(args: argparse.Namespace) -> None:
 def main() -> None:
     '''Main entry point.'''
     args = parse_args()
+    configure_run(apply_stage1_cap=args.stage1_cap, ratio_max=args.ratio_max, run_name=args.run_name)
     logger.info('Wind power data pipeline')
     logger.info('Arguments: %s', vars(args))
     run_full_pipeline(args)

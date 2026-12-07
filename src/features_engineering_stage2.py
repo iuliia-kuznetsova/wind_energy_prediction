@@ -3,9 +3,11 @@
 Stage 2 features on the full series in ``data/prep/features.parquet``.
 
 ``power_available`` is the stage 1 prediction in ``data/prep/power_available.parquet``,
-joined on turbine and timestamp. The availability factor is actual power divided by that
-prediction. Availability lags, rolling windows, rank and the other turbines' availability
-are computed from that factor, and they end at the forecast origin.
+joined on turbine and timestamp. ``availability_correction`` is actual power divided by
+that prediction, clipped to ``[0, ratio_max]``. ``availability_factor`` is the same
+ratio clipped to ``[0, 1]`` for reporting. Availability lags, rolling windows, rank
+and the other turbines' availability are computed from the correction, and they end
+at the forecast origin.
 
 The written file is ``data/prep/features_stage2.parquet``.
 
@@ -26,7 +28,18 @@ import polars as pl
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.data_preprocessing import PREP_DIR, RATED_KW
+from src.add_neso_demand import attach_demand_features
+from src.config import (
+    MIN_DENOM_FRAC,
+    NESO_PRESET_FULL,
+    RATED_KW,
+    SETTINGS,
+    active_neso_features,
+    require_columns,
+    unique_keep_order,
+    validate_neso_features,
+)
+from src.data_preprocessing import PREP_DIR
 from src.features_engineering_stage1 import (
     FEATURES_PATH,
     ROLL_MIN_24H,
@@ -43,7 +56,7 @@ log = logging.getLogger("features_engineering_stage2")
 
 FEATURES_STAGE2_PATH = PREP_DIR / "features_stage2.parquet"
 POWER_AVAILABLE_PATH = PREP_DIR / "power_available.parquet"
-AVAIL_MIN_FRACTION = 0.05
+AVAIL_MIN_FRACTION = MIN_DENOM_FRAC
 HIGH_WIND_MS = 15.0
 ICING_TEMP_C = 2.0
 
@@ -51,6 +64,7 @@ STAGE2_COLUMNS = [
     "timestamp",
     "turbine_id",
     "availability_factor",
+    "availability_correction",
     "month",
     "week",
     "hour",
@@ -90,11 +104,52 @@ STAGE2_COLUMNS = [
     "maintenance_flag",
     "constraint_flag",
     "days_since_last_stop",
+    "recent_stop_count_6h",
     "recent_stop_count_24h",
+    "current_stop_duration_hours",
     "time_since_last_curtailment",
+    *NESO_PRESET_FULL,
 ]
 
-STAGE2_MODEL_FEATURES = [column for column in STAGE2_COLUMNS if column not in {"timestamp", "availability_factor"}]
+BASE_STAGE2_FEATURES = [
+    column
+    for column in STAGE2_COLUMNS
+    if column
+    not in {
+        "timestamp",
+        "availability_factor",
+        "availability_correction",
+        "recent_stop_count_6h",
+        "current_stop_duration_hours",
+        *NESO_PRESET_FULL,
+    }
+]
+LEAKAGE_COLUMNS = {
+    "timestamp",
+    "availability_factor",
+    "availability_correction",
+    "power_actual",
+    "state",
+    "is_stop",
+    "is_alarm",
+    "is_curtailment",
+}
+
+
+def stage2_model_features() -> list[str]:
+    extras = list(SETTINGS.stage2_extra_features)
+    if not extras:
+        from src.inference_config import load_inference_config
+
+        extras = list(load_inference_config().get("stage2_extra_features") or [])
+    neso = active_neso_features()
+    banned = [name for name in extras + neso if name in LEAKAGE_COLUMNS]
+    if banned:
+        raise RuntimeError(f"Stage 2 extra/NESO list contains leakage or target columns: {banned}")
+    return unique_keep_order(BASE_STAGE2_FEATURES + neso + extras)
+
+
+STAGE2_MODEL_FEATURES = stage2_model_features()
 
 HELPER_COLUMNS = [
     "_stop_ts",
@@ -103,6 +158,7 @@ HELPER_COLUMNS = [
     "_stop_shifted",
     "_curtail_shifted",
     "_stop_origin",
+    "_stop_run_id",
     "_last_stop",
     "_last_curtail",
     "_avail_rank",
@@ -121,23 +177,33 @@ HELPER_COLUMNS = [
 
 
 def add_availability_factor(df: pl.DataFrame) -> pl.DataFrame:
-    """Actual power divided by the stage 1 prediction, with a low-wind guard and a clip to [0, 1]."""
-    threshold = AVAIL_MIN_FRACTION * RATED_KW
-    raw = pl.col("power_actual") / pl.col("power_available")
-    above = pl.col("power_available") > threshold
-    known = above & pl.col("power_actual").is_not_null() & pl.col("power_available").is_not_null()
-    low = pl.col("power_available").is_not_null() & ~above & pl.col("state").is_not_null()
-    return df.with_columns(
-        pl.when(known & (raw < 0))
+    """Build reporting availability and the stage 2 correction target.
+
+    ``availability_factor`` is clipped to [0, 1] and is for reporting only.
+    ``availability_correction`` is clipped to [0, ratio_max] and is the training
+    target. Values above 1 correct stage 1 under-prediction; they are not physical
+    availability above 100%.
+    """
+    require_columns(df.columns, ["power_actual", "power_available"], "availability target")
+    threshold = MIN_DENOM_FRAC * RATED_KW
+    denom = pl.col("power_available").clip(lower_bound=1e-6)
+    raw = pl.col("power_actual") / denom
+    low = pl.col("power_available").is_not_null() & (pl.col("power_available") < threshold)
+    known_low = low & pl.col("power_actual").is_not_null()
+    known_high = (~low) & pl.col("power_actual").is_not_null() & pl.col("power_available").is_not_null()
+    guarded = (
+        pl.when(known_low & (pl.col("power_actual") <= 0))
         .then(0.0)
-        .when(known & (raw > 1))
+        .when(known_low & (pl.col("power_actual") > 0))
         .then(1.0)
-        .when(known)
+        .when(known_high)
         .then(raw)
-        .when(low & (pl.col("state") == "normal"))
-        .then(1.0)
-        .otherwise(pl.when(low).then(0.0).otherwise(None))
-        .alias("availability_factor")
+        .otherwise(None)
+    )
+    ratio_max = SETTINGS.ratio_max
+    return df.with_columns(
+        guarded.clip(lower_bound=0.0, upper_bound=1.0).alias("availability_factor"),
+        guarded.clip(lower_bound=0.0, upper_bound=ratio_max).alias("availability_correction"),
     )
 
 
@@ -145,7 +211,8 @@ def add_origin_features(df: pl.DataFrame) -> pl.DataFrame:
     """Features known at t, stored on the row whose timestamp is the target t+1."""
     stop_now = (pl.col("is_stop") == 1) | (pl.col("state") == "stopped")
     curtail_now = pl.col("is_curtailment") == 1
-    factor = pl.col("availability_factor")
+    # Lags/rolls use the training target. Column names stay availability_lag*.
+    factor = pl.col("availability_correction")
     df = df.with_columns(
         pl.when(stop_now).then(pl.col("timestamp")).otherwise(None).alias("_stop_ts"),
         pl.when(curtail_now).then(pl.col("timestamp")).otherwise(None).alias("_curtail_ts"),
@@ -160,6 +227,14 @@ def add_origin_features(df: pl.DataFrame) -> pl.DataFrame:
         pl.col("_stop_shifted").forward_fill().over("turbine").alias("_last_stop"),
         pl.col("_curtail_shifted").forward_fill().over("turbine").alias("_last_curtail"),
         pl.col("_stop_origin").rolling_sum(window_size=STEPS_24H, min_samples=1).over("turbine").alias("recent_stop_count_24h"),
+        pl.col("_stop_origin").rolling_sum(window_size=STEPS_6H, min_samples=1).over("turbine").alias("recent_stop_count_6h"),
+        (
+            (pl.col("_stop_origin") != pl.col("_stop_origin").shift(1).over("turbine"))
+            .fill_null(True)
+            .cast(pl.UInt32)
+            .cum_sum()
+            .over("turbine")
+        ).alias("_stop_run_id"),
         factor.shift(1).over("turbine").alias("availability_lag1"),
         factor.shift(STEPS_1H).over("turbine").alias("availability_lag6"),
         factor.shift(STEPS_24H).over("turbine").alias("availability_lag144"),
@@ -193,6 +268,9 @@ def add_origin_features(df: pl.DataFrame) -> pl.DataFrame:
     df = df.with_columns(
         ((pl.col("timestamp") - pl.col("_last_stop")).dt.total_hours() / 24.0).alias("days_since_last_stop"),
         (pl.col("timestamp") - pl.col("_last_curtail")).dt.total_hours().alias("time_since_last_curtailment"),
+        (pl.col("_stop_origin").cum_sum().over(["turbine", "_stop_run_id"]) * (10.0 / 60.0)).alias(
+            "current_stop_duration_hours"
+        ),
         factor.sum().over("timestamp").alias("_avail_sum"),
         observed_avail.sum().over("timestamp").alias("_avail_n"),
         observed_avail.alias("_avail_self"),
@@ -255,10 +333,10 @@ def verify(df: pl.DataFrame) -> None:
         raise RuntimeError(f"{origin_mismatch} stage-2 wind speeds are not the wind at the forecast origin")
     avail_mismatch = df.filter(
         pl.col("availability_lag1").is_not_null()
-        & (pl.col("availability_lag1") != trailing("availability_factor", 1))
+        & (pl.col("availability_lag1") != trailing("availability_correction", 1))
     ).height
     if avail_mismatch:
-        raise RuntimeError(f"{avail_mismatch} availability_lag1 values are not the factor at the origin")
+        raise RuntimeError(f"{avail_mismatch} availability_lag1 values are not the correction at the origin")
     log.info("stage 2 feature checks passed")
 
 
@@ -283,12 +361,28 @@ def run() -> int:
     verify(df)
     drop = [column for column in HELPER_COLUMNS if column in df.columns]
     published = df.drop(drop).sort(["turbine", "timestamp"])
+    published = attach_demand_features(published)
+    require_columns(published.columns, NESO_PRESET_FULL, "features_stage2 NESO join")
+    validate_neso_features(published.columns, "features_stage2")
     published.write_parquet(FEATURES_STAGE2_PATH)
     report = {
         "rows": published.height,
-        "power_available_source": "stage 1 model prediction",
+        "power_available_source": "stage 1 model prediction (OOF on the training period)",
         "power_available_null_rows": missing,
-        "availability_lags": "computed from availability_factor, shifted to the forecast origin",
+        "ratio_max": SETTINGS.ratio_max,
+        "min_denom_frac": MIN_DENOM_FRAC,
+        "availability_factor": "clipped to [0, 1], reporting only",
+        "availability_correction": (
+            f"clipped to [0, {SETTINGS.ratio_max}], stage 2 training target. "
+            "Values above 1 correct stage 1 under-prediction, not physical availability above 100%."
+        ),
+        "availability_lags": "computed from availability_correction, shifted to the forecast origin",
+        "neso_demand_features_joined": NESO_PRESET_FULL,
+        "neso_demand_features_in_model": active_neso_features(),
+        "neso_demand_note": (
+            "Joined at forecast origin (timestamp - 10min) with a backward as-of merge. "
+            "Percentiles fit on 2018-01-01 through 2021-12-31 only."
+        ),
         "outputs": ["data/prep/features_stage2.parquet", "data/prep/feature_report_stage2.json"],
     }
     (PREP_DIR / "feature_report_stage2.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

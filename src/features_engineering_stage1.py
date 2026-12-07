@@ -28,6 +28,7 @@ import polars as pl
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.config import RATED_WS
 from src.data_preprocessing import ENGLAND_HOLIDAYS, PREP_DIR, TRAIN_END, assign_state, fit_power_curve
 from src.logging_setup import setup_logging
 
@@ -61,6 +62,7 @@ STAGE1_COLUMNS = [
     "day_of_year_sin",
     "day_of_year_cos",
     "wind_speed",
+    "ws_capped",
     "wind_direction_sin",
     "wind_direction_cos",
     "air_temperature",
@@ -100,6 +102,7 @@ STAGE1_MODEL_FEATURES = [
     "day_of_year_sin",
     "day_of_year_cos",
     "wind_speed",
+    "ws_capped",
     "wind_direction_sin",
     "wind_direction_cos",
     "air_temperature",
@@ -281,6 +284,8 @@ def add_same_time_wind_features(df: pl.DataFrame) -> pl.DataFrame:
         (pl.col("ws") - trailing("ws", STEPS_3H)).alias("ws_ramp_3h"),
         pl.col("ws").rolling_mean(window_size=STEPS_6H, min_samples=ROLL_MIN_6H).over("turbine").alias("ws_mean_6h"),
         pl.col("ws").rolling_mean(window_size=STEPS_24H, min_samples=ROLL_MIN_24H).over("turbine").alias("ws_mean_24h"),
+        # Same timestamp as wind_speed / power target. No future values.
+        pl.col("ws").clip(upper_bound=RATED_WS).alias("ws_capped"),
     )
 
 
@@ -292,6 +297,7 @@ def stage1_model_frame(df: pl.DataFrame) -> pl.DataFrame:
         "year",
         turbine_id(),
         pl.col("ws").alias("wind_speed"),
+        "ws_capped",
         "wind_direction_sin",
         "wind_direction_cos",
         pl.col("temp_c").alias("air_temperature"),

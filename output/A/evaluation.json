@@ -1,0 +1,228 @@
+{
+  "run_name": "A",
+  "apply_stage1_cap": false,
+  "ratio_max": 1.0,
+  "rated_kw": 2050.0,
+  "high_wind_ms": 11.0,
+  "low_power_kw": 205.0,
+  "random_state": 42,
+  "val": {
+    "stage1_power": {
+      "rows": 181807,
+      "mae": 42.4088,
+      "rmse": 59.7611,
+      "bias": 10.709
+    },
+    "stage1_high_wind": {
+      "rows": 9628,
+      "mae": 21.4801,
+      "rmse": 31.9882,
+      "bias": -2.4983
+    },
+    "stage2_availability_correction": {
+      "rows": 261977,
+      "mae": 0.0737,
+      "rmse": 0.1441,
+      "bias": 0.0028
+    },
+    "stage2_availability_factor": {
+      "rows": 261977,
+      "mae": 0.0737,
+      "rmse": 0.1441,
+      "bias": 0.0028
+    },
+    "delivered_power": {
+      "rows": 261977,
+      "mae": 37.8,
+      "rmse": 59.8344,
+      "bias": -12.3277,
+      "persist_mae": 97.073,
+      "skill_vs_persistence": 0.6106
+    },
+    "frac_actual_above_available": {
+      "rows": 261977,
+      "count": 93615,
+      "share": 0.357341
+    },
+    "low_power": {
+      "rows": 88239,
+      "mae": 14.3837,
+      "rmse": 31.2156,
+      "bias": 3.2794
+    },
+    "stopped_derated": {
+      "rows": 5749,
+      "mae": 34.2283,
+      "rmse": 133.4425,
+      "bias": 32.5954
+    },
+    "by_turbine": {
+      "1": {
+        "rows": 52477,
+        "mae": 35.3269,
+        "rmse": 54.9946,
+        "bias": -9.7596
+      },
+      "2": {
+        "rows": 52479,
+        "mae": 38.3318,
+        "rmse": 60.556,
+        "bias": -10.4773
+      },
+      "3": {
+        "rows": 52306,
+        "mae": 40.4888,
+        "rmse": 62.2136,
+        "bias": -19.5485
+      },
+      "5": {
+        "rows": 52454,
+        "mae": 39.6811,
+        "rmse": 65.7954,
+        "bias": -12.2056
+      },
+      "6": {
+        "rows": 52261,
+        "mae": 35.17,
+        "rmse": 54.8513,
+        "bias": -9.6601
+      }
+    },
+    "by_year": {
+      "2023": {
+        "rows": 261977,
+        "mae": 37.8,
+        "rmse": 59.8344,
+        "bias": -12.3277
+      }
+    }
+  },
+  "test": {
+    "stage1_power": {
+      "rows": 31514,
+      "mae": 47.0571,
+      "rmse": 65.4845,
+      "bias": 26.7822
+    },
+    "stage1_high_wind": {
+      "rows": 2062,
+      "mae": 20.2126,
+      "rmse": 41.6872,
+      "bias": -1.9345
+    },
+    "stage2_availability_correction": {
+      "rows": 52604,
+      "mae": 0.0744,
+      "rmse": 0.1434,
+      "bias": 0.0055
+    },
+    "stage2_availability_factor": {
+      "rows": 52604,
+      "mae": 0.0744,
+      "rmse": 0.1434,
+      "bias": 0.0055
+    },
+    "delivered_power": {
+      "rows": 52604,
+      "mae": 37.2933,
+      "rmse": 63.444,
+      "bias": -4.9369,
+      "persist_mae": 98.3977,
+      "skill_vs_persistence": 0.621
+    },
+    "frac_actual_above_available": {
+      "rows": 52604,
+      "count": 15031,
+      "share": 0.285739
+    },
+    "low_power": {
+      "rows": 16283,
+      "mae": 15.1751,
+      "rmse": 48.7946,
+      "bias": 6.7568
+    },
+    "stopped_derated": {
+      "rows": 423,
+      "mae": 154.5974,
+      "rmse": 333.8032,
+      "bias": 147.8639
+    },
+    "by_turbine": {
+      "2": {
+        "rows": 52604,
+        "mae": 37.2933,
+        "rmse": 63.444,
+        "bias": -4.9369
+      }
+    },
+    "by_year": {
+      "2024": {
+        "rows": 52604,
+        "mae": 37.2933,
+        "rmse": 63.444,
+        "bias": -4.9369
+      }
+    }
+  },
+  "train_availability_correction": {
+    "rows": 1298117,
+    "mean": 0.8403,
+    "share_gt_1": 0.0,
+    "share_eq_ratio_max": 0.490515,
+    "bins": [
+      0.0,
+      0.04,
+      0.08,
+      0.12,
+      0.16,
+      0.2,
+      0.24,
+      0.28,
+      0.32,
+      0.36,
+      0.4,
+      0.44,
+      0.48,
+      0.52,
+      0.56,
+      0.6,
+      0.64,
+      0.68,
+      0.72,
+      0.76,
+      0.8,
+      0.84,
+      0.88,
+      0.92,
+      0.96,
+      1.0
+    ],
+    "counts": [
+      162052,
+      139,
+      156,
+      198,
+      257,
+      291,
+      280,
+      261,
+      298,
+      307,
+      360,
+      425,
+      556,
+      801,
+      1208,
+      1909,
+      3225,
+      5727,
+      10633,
+      18943,
+      33419,
+      53938,
+      82933,
+      117260,
+      802541
+    ]
+  }
+}

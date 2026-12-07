@@ -22,13 +22,21 @@ ARTIFACT_DIR = ROOT / "mlflow_artifacts"
 EXPERIMENT = "kelmarsh_wind"
 
 MODEL_PARAM_KEYS = (
+    "iterations",
     "n_estimators",
     "learning_rate",
+    "depth",
+    "l2_leaf_reg",
+    "random_seed",
+    "random_state",
+    "grow_policy",
+    "od_type",
+    "od_wait",
+    "loss_function",
     "num_leaves",
     "subsample",
     "colsample_bytree",
     "min_child_samples",
-    "random_state",
 )
 
 log = logging.getLogger("mlflow_tracking")
@@ -46,12 +54,13 @@ def configure() -> None:
 
 
 @contextmanager
-def pipeline_run(params: dict):
+def pipeline_run(params: dict, run_name: str | None = None):
     """One parent run for a pipeline execution. Nested stage runs hang off it."""
     configure()
-    with mlflow.start_run(run_name="pipeline") as run:
+    name = run_name or str(params.get("run_name") or "pipeline")
+    with mlflow.start_run(run_name=name) as run:
         mlflow.log_params(_scalars(params))
-        log.info("MLflow pipeline run %s", run.info.run_id)
+        log.info("MLflow pipeline run %s (%s)", run.info.run_id, name)
         yield run
 
 
@@ -67,23 +76,39 @@ def stage_run(name: str):
 
 
 def log_regressor(model, extra_params: dict, report_path: Path) -> None:
-    """Parameters, the fitted LightGBM model, and the JSON report for this stage."""
-    params = {key: model.get_params()[key] for key in MODEL_PARAM_KEYS}
+    """Parameters, the fitted model, and the JSON report for this stage."""
+    raw = model.get_params() if hasattr(model, "get_params") else {}
+    params = {key: raw[key] for key in MODEL_PARAM_KEYS if key in raw}
     params.update(_scalars(extra_params))
     mlflow.log_params(params)
     mlflow.log_artifact(str(report_path))
-    mlflow.lightgbm.log_model(model, name="model")
+    module = type(model).__module__
+    if module.startswith("catboost"):
+        mlflow.catboost.log_model(model, name="model")
+    elif "lightgbm" in module:
+        mlflow.lightgbm.log_model(model, name="model")
+    else:
+        mlflow.sklearn.log_model(model, name="model")
+
+
+def _flatten_metrics(obj, prefix: str = "") -> dict[str, float]:
+    metrics: dict[str, float] = {}
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            name = f"{prefix}_{key}" if prefix else str(key)
+            metrics.update(_flatten_metrics(value, name))
+    elif isinstance(obj, bool):
+        metrics[prefix] = float(obj)
+    elif isinstance(obj, (int, float)) and prefix:
+        value = float(obj)
+        if value == value and value not in (float("inf"), float("-inf")):
+            metrics[prefix] = value
+    return metrics
 
 
 def log_evaluation(report: dict, artifact_path: Path) -> None:
     """Flat validation and test metrics on the active run, or on a new run."""
-    metrics = {}
-    for split, groups in report.items():
-        for group, values in groups.items():
-            if not values:
-                continue
-            for key, value in values.items():
-                metrics[f"{split}_{group}_{key}"] = float(value)
+    metrics = _flatten_metrics(report)
 
     def _write() -> None:
         if metrics:

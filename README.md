@@ -55,6 +55,7 @@ As the data is time-series strong boundaries of train, validation, test set are 
 ## Metrics
 Metric to evaluate quality of the model is MAE (mean absolute error) - the average size of the difference between predicted and actual values.
 
+
 ## Our rules
 - We work in our own branches and merge them through pull requests when ready to share, we do not work directly on the `main` branch.
 - We don't modify files created by another person; we create our own version instead.
@@ -65,7 +66,6 @@ Thus always activate the virtual environment `.venv_wind_energy/`, if you write 
 After installing a new library, run `pip freeze > requirements.txt` (and announce it in the slack group, since it's a shared file).
 - We never commit to github `.venv_wind_energy/`, datasets or logs.
 - If two people need to change the same logic, we agree on who does it in the slack group before starting.
-
 
 
 ## Repo Structure

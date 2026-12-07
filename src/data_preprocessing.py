@@ -52,6 +52,7 @@ import polars as pl
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.config import RATED_KW
 from src.logging_setup import setup_logging
 
 log = logging.getLogger("data_preprocessing")
@@ -68,7 +69,6 @@ SOURCE_DOI = "10.5281/zenodo.16807551"
 FLAG_DOI = "10.5281/zenodo.23171808"
 CACHE_VERSION = "2"
 
-RATED_KW = 2050.0
 CUT_IN_MS = 3.0
 CUT_OUT_MS = 24.0
 NEAR_ZERO_KW = 0.0

@@ -1,0 +1,30 @@
+{
+  "stage1_calibrator": false,
+  "outage_prob_feature": false,
+  "gated_correction": false,
+  "blend": "soft",
+  "threshold": 0.5,
+  "neso_preset": "full",
+  "neso_features": [
+    "system_demand_mw",
+    "transmission_system_demand_mw",
+    "england_wales_demand_mw",
+    "embedded_wind_generation_mw",
+    "embedded_wind_capacity_mw",
+    "embedded_solar_generation_mw",
+    "embedded_solar_capacity_mw",
+    "residual_demand_mw",
+    "embedded_wind_penetration",
+    "embedded_wind_capacity_factor",
+    "embedded_solar_capacity_factor",
+    "non_bm_storage_mw",
+    "pump_storage_pumping_mw",
+    "net_interconnector_flow_mw",
+    "demand_ramp_30m_mw",
+    "demand_ramp_1h_mw",
+    "demand_percentile",
+    "residual_demand_percentile"
+  ],
+  "stage2_extra_features": [],
+  "run_name": "baseline_rmse_s1_quantile_s2"
+}
