@@ -1,0 +1,19 @@
+{
+  "stage1_calibrator": false,
+  "outage_prob_feature": false,
+  "gated_correction": false,
+  "blend": "soft",
+  "threshold": 0.8,
+  "neso_preset": "none",
+  "neso_features": [],
+  "stage2_extra_features": [
+    "p_normal_next",
+    "p_stopped_next",
+    "p_derated_next"
+  ],
+  "run_name": "multiclass_outage_classifier",
+  "stage1_sample_weight": false,
+  "derate_prob_feature": false,
+  "derate_threshold": 0.5,
+  "multiclass_outage_feature": true
+}

@@ -71,6 +71,21 @@ CATBOOST_PARAMS_OUTAGE_CLF = {
     "verbose": 100,
     "allow_writing_files": False,
 }
+CATBOOST_PARAMS_MULTICLASS_CLF = {
+    "loss_function": "MultiClass",
+    "iterations": 2000,
+    "learning_rate": 0.03,
+    "depth": 5,
+    "l2_leaf_reg": 3.0,
+    "random_seed": RANDOM_STATE,
+    "auto_class_weights": "Balanced",
+    "classes_count": 3,
+    "grow_policy": "SymmetricTree",
+    "od_type": "Iter",
+    "od_wait": 100,
+    "verbose": 100,
+    "allow_writing_files": False,
+}
 CATBOOST_PARAMS_ABNORMAL_STAGE2 = {
     "loss_function": "RMSE",
     "iterations": 1000,
