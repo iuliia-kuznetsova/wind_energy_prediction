@@ -20,6 +20,8 @@ DEFAULT_INFERENCE_CONFIG = {
     "stage2_extra_features": [],
     "run_name": "pipeline",
     "stage1_sample_weight": False,
+    "derate_prob_feature": False,
+    "derate_threshold": 0.5,
 }
 
 
