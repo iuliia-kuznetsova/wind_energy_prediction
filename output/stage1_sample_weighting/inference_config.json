@@ -1,0 +1,14 @@
+{
+  "stage1_calibrator": false,
+  "outage_prob_feature": true,
+  "gated_correction": false,
+  "blend": "soft",
+  "threshold": 0.8,
+  "neso_preset": "none",
+  "neso_features": [],
+  "stage2_extra_features": [
+    "p_stopped_or_derated_next"
+  ],
+  "run_name": "stage1_sample_weighting",
+  "stage1_sample_weight": true
+}

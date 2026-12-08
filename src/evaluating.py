@@ -163,6 +163,26 @@ def _write_plots(run_dir: Path, stage1: dict[str, pl.DataFrame], forecast: dict[
             fig.savefig(run_dir / "availability_correction_hist.png", dpi=120)
             plt.close(fig)
 
+    test_fc = forecast.get("test")
+    if (
+        test_fc is not None
+        and "availability_correction" in test_fc.columns
+        and "availability_correction_pred" in test_fc.columns
+    ):
+        actual = test_fc.get_column("availability_correction").drop_nulls().to_numpy()
+        pred = test_fc.get_column("availability_correction_pred").drop_nulls().to_numpy()
+        fig, ax = plt.subplots(figsize=(7, 4))
+        ax.hist(actual, bins=40, range=(0, max(SETTINGS.ratio_max, 1.0)), alpha=0.55, color="steelblue", label="actual")
+        ax.hist(pred, bins=40, range=(0, max(SETTINGS.ratio_max, 1.0)), alpha=0.55, color="darkorange", label="predicted")
+        ax.axvline(1.0, color="black", linestyle="--", lw=1)
+        ax.set_xlabel("availability_correction")
+        ax.set_ylabel("rows")
+        ax.set_title(f"{SETTINGS.run_name}: stage 2 correction distribution (test)")
+        ax.legend()
+        fig.tight_layout()
+        fig.savefig(run_dir / "stage2_correction_distribution_test.png", dpi=120)
+        plt.close(fig)
+
 
 def _stage1_by_ws_bin(stage1: pl.DataFrame) -> dict:
     if "wind_speed" not in stage1.columns:
@@ -175,6 +195,31 @@ def _stage1_by_ws_bin(stage1: pl.DataFrame) -> dict:
         if metrics:
             out[label] = metrics
     return {label: out[label] for label in RESIDUAL_WS_LABELS if label in out}
+
+
+POWER_BANDS = [
+    (None, 50.0, "<=50"),
+    (50.0, 205.0, "50-205"),
+    (205.0, 500.0, "205-500"),
+    (500.0, 1000.0, "500-1000"),
+    (1000.0, 1500.0, "1000-1500"),
+    (1500.0, None, ">1500"),
+]
+
+
+def _power_band_metrics(frame: pl.DataFrame) -> dict:
+    out = {}
+    power = pl.col("power_actual")
+    for lower, upper, label in POWER_BANDS:
+        part = frame
+        if lower is not None:
+            part = part.filter(power > lower)
+        if upper is not None:
+            part = part.filter(power <= upper)
+        metrics = _pair(part, "power_actual", "power_pred")
+        if metrics:
+            out[label] = metrics
+    return out
 
 
 def _share_gt_1(frame: pl.DataFrame, column: str) -> float | None:
@@ -212,7 +257,10 @@ def _split_report(stage1: pl.DataFrame, forecast: pl.DataFrame, states: pl.DataF
     low = labelled.filter(pl.col("power_actual") < low_cut)
 
     joined = labelled.join(states, on=["timestamp", "turbine_id"], how="left")
-    stopped = joined.filter(pl.col("state").is_in(["stopped", "derated"]))
+    stopped_derated = joined.filter(pl.col("state").is_in(["stopped", "derated"]))
+    stopped_only = joined.filter(pl.col("state") == "stopped")
+    derated_only = joined.filter(pl.col("state") == "derated")
+    normal_production = joined.filter(~pl.col("state").is_in(["stopped", "derated"]))
 
     stage2_correction = None
     if "availability_correction" in forecast.columns and "availability_correction_pred" in forecast.columns:
@@ -232,6 +280,16 @@ def _split_report(stage1: pl.DataFrame, forecast: pl.DataFrame, states: pl.DataF
             "actual": _share_gt_1(forecast, "availability_correction"),
             "predicted": _share_gt_1(forecast, "availability_correction_pred"),
         },
+        "predicted_correction": (
+            _correction_histogram(forecast.get_column("availability_correction_pred"))
+            if "availability_correction_pred" in forecast.columns
+            else None
+        ),
+        "actual_correction": (
+            _correction_histogram(forecast.get_column("availability_correction"))
+            if "availability_correction" in forecast.columns
+            else None
+        ),
         "delivered_power": delivered,
         "frac_actual_above_available": {
             "rows": labelled.height,
@@ -239,7 +297,11 @@ def _split_report(stage1: pl.DataFrame, forecast: pl.DataFrame, states: pl.DataF
             "share": round(above.height / max(labelled.height, 1), 6),
         },
         "low_power": _pair(low, "power_actual", "power_pred"),
-        "stopped_derated": _pair(stopped, "power_actual", "power_pred"),
+        "stopped_derated": _pair(stopped_derated, "power_actual", "power_pred"),
+        "stopped": _pair(stopped_only, "power_actual", "power_pred"),
+        "derated": _pair(derated_only, "power_actual", "power_pred"),
+        "normal_production": _pair(normal_production, "power_actual", "power_pred"),
+        "by_power_band": _power_band_metrics(labelled),
         "by_turbine": _group_metrics(labelled, "turbine_id"),
         "by_year": _group_metrics(with_year, "year"),
     }

@@ -19,6 +19,7 @@ DEFAULT_INFERENCE_CONFIG = {
     "neso_features": [],
     "stage2_extra_features": [],
     "run_name": "pipeline",
+    "stage1_sample_weight": False,
 }
 
 

@@ -41,6 +41,11 @@ from src.config import (
     N_OOF_FOLDS,
     RANDOM_STATE,
     SETTINGS,
+    STAGE1_WEIGHT_COL,
+    STAGE1_WEIGHT_HIGH_MS,
+    STAGE1_WEIGHT_IN_BAND,
+    STAGE1_WEIGHT_LOW_MS,
+    STAGE1_WEIGHT_OUT_BAND,
     TECH_MAX_KW,
     require_columns,
     stage1_upper,
@@ -104,6 +109,27 @@ def monotone_constraints(features: list[str]) -> dict[str, int]:
     return {"ws_capped": 1}
 
 
+def stage1_sample_weights(frame: pl.DataFrame) -> np.ndarray:
+    """Weight 6–10 m/s training rows more heavily. Uses origin-time ``wind_speed``.
+
+    Null wind-speed rows keep weight 1.0; they are not dropped.
+    """
+    require_columns(frame.columns, [STAGE1_WEIGHT_COL], "stage 1 sample weights")
+    ws = frame.get_column(STAGE1_WEIGHT_COL).to_numpy().astype(float)
+    in_band = np.isfinite(ws) & (ws >= STAGE1_WEIGHT_LOW_MS) & (ws < STAGE1_WEIGHT_HIGH_MS)
+    weights = np.where(in_band, STAGE1_WEIGHT_IN_BAND, STAGE1_WEIGHT_OUT_BAND).astype(float)
+    log.info(
+        "stage 1 sample weights: %s/%s rows in [%.0f, %.0f) m/s get weight %.1f (column=%s)",
+        f"{int(in_band.sum()):,}",
+        f"{int(weights.size):,}",
+        STAGE1_WEIGHT_LOW_MS,
+        STAGE1_WEIGHT_HIGH_MS,
+        STAGE1_WEIGHT_IN_BAND,
+        STAGE1_WEIGHT_COL,
+    )
+    return weights
+
+
 def fit_regressor(
     frame: pl.DataFrame,
     features: list[str],
@@ -111,6 +137,7 @@ def fit_regressor(
     monotone: dict[str, int] | None = None,
     eval_frame: pl.DataFrame | None = None,
     params: dict | None = None,
+    sample_weight: np.ndarray | None = None,
 ) -> CatBoostRegressor:
     trainable = frame.filter(pl.col(target).is_not_null())
     if trainable.height == 0:
@@ -123,17 +150,32 @@ def fit_regressor(
         params["cat_features"] = cats
     if monotone:
         params["monotone_constraints"] = monotone
+    weights = None
+    apply_stage1_weights = (
+        sample_weight is not None
+        or (SETTINGS.stage1_sample_weight and target == TARGET and STAGE1_WEIGHT_COL in trainable.columns)
+    )
+    if apply_stage1_weights:
+        weights = sample_weight if sample_weight is not None else stage1_sample_weights(trainable)
+        if len(weights) != len(y):
+            raise RuntimeError(
+                f"Stage 1 sample weights length {len(weights)} does not match training rows {len(y)}"
+            )
     log.info(
-        "CatBoost loss=%s  depth=%s  cat_features=%s  monotone=%s",
+        "CatBoost loss=%s  depth=%s  cat_features=%s  monotone=%s  sample_weight=%s",
         params.get("loss_function"),
         params["depth"],
         cats,
         monotone,
+        "6-10m/s x2" if weights is not None else "none",
     )
     if params.get("grow_policy") != "SymmetricTree":
         raise RuntimeError("CatBoost grow_policy must be SymmetricTree for monotone constraints")
     model = CatBoostRegressor(**params)
-    train_pool = Pool(pdf, y, cat_features=cats or None)
+    if weights is None:
+        train_pool = Pool(pdf, y, cat_features=cats or None)
+    else:
+        train_pool = Pool(pdf, y, cat_features=cats or None, weight=weights)
     started = time.perf_counter()
     if eval_frame is not None:
         labelled_eval = eval_frame.filter(pl.col(target).is_not_null())
@@ -380,6 +422,16 @@ def run() -> int:
         "predictions_raw": str(RAW_PREDICTIONS_PATH.relative_to(ROOT)).replace("\\", "/"),
         "model": str(MODEL_PATH.relative_to(ROOT)).replace("\\", "/"),
         "model_cbm": str(CBM_PATH.relative_to(ROOT)).replace("\\", "/"),
+        "sample_weight": (
+            {
+                "column": STAGE1_WEIGHT_COL,
+                "formula": f"2.0 if {STAGE1_WEIGHT_LOW_MS} <= {STAGE1_WEIGHT_COL} < {STAGE1_WEIGHT_HIGH_MS} else 1.0",
+                "applied_to": "training rows only, including OOF fold fits",
+                "validation_weighted": False,
+            }
+            if SETTINGS.stage1_sample_weight
+            else None
+        ),
         "note": "power_actual is not clipped. Only predictions are capped when the stage 1 cap is on.",
     }
     report_path = PREP_DIR / "model_report_stage1.json"

@@ -91,12 +91,24 @@ def log_regressor(model, extra_params: dict, report_path: Path) -> None:
         mlflow.sklearn.log_model(model, name="model")
 
 
+def _safe_metric_name(name: str) -> str:
+    cleaned = (
+        str(name)
+        .replace("<=", "le_")
+        .replace(">=", "ge_")
+        .replace("<", "lt_")
+        .replace(">", "gt_")
+        .replace("=", "eq_")
+    )
+    return "".join(ch if ch.isalnum() or ch in {"_", "-", ".", " ", "/"} else "_" for ch in cleaned)
+
+
 def _flatten_metrics(obj, prefix: str = "") -> dict[str, float]:
     metrics: dict[str, float] = {}
     if isinstance(obj, dict):
         for key, value in obj.items():
             name = f"{prefix}_{key}" if prefix else str(key)
-            metrics.update(_flatten_metrics(value, name))
+            metrics.update(_flatten_metrics(value, _safe_metric_name(name)))
     elif isinstance(obj, bool):
         metrics[prefix] = float(obj)
     elif isinstance(obj, (int, float)) and prefix:

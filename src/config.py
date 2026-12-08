@@ -88,6 +88,11 @@ CATBOOST_PARAMS_ABNORMAL_STAGE2 = {
 RESIDUAL_WS_EDGES = [0.0, 4.0, 6.0, 8.0, 10.0, 11.0, 12.5, 15.0, 25.0]
 RESIDUAL_WS_LABELS = ["0-4", "4-6", "6-8", "8-10", "10-11", "11-12.5", "12.5-15", "15-25"]
 RESIDUAL_FEATURES = ["ws_bin", "wind_speed", "air_density", "season", "turbine_id"]
+STAGE1_WEIGHT_COL = "wind_speed"
+STAGE1_WEIGHT_LOW_MS = 6.0
+STAGE1_WEIGHT_HIGH_MS = 10.0
+STAGE1_WEIGHT_IN_BAND = 2.0
+STAGE1_WEIGHT_OUT_BAND = 1.0
 
 NESO_PRESET_NONE: list[str] = []
 NESO_PRESET_SMALL: list[str] = [
@@ -133,6 +138,7 @@ class RuntimeSettings:
     gated_correction: bool = False
     blend_mode: str = "soft"
     blend_threshold: float = 0.5
+    stage1_sample_weight: bool = False
 
 
 SETTINGS = RuntimeSettings()

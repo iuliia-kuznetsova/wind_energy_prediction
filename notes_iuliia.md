@@ -708,3 +708,10 @@ For the wind power forecasting task the main target is the turbine’s power out
 For the anomaly detection task there are two options:
 - unsupervised: the model predicts a normal signal (for example, power from wind speed), and the error between predicted and actual values is used as an anomaly score; there is no target label;
 - supervised: the target is an anomaly label (normal / abnormal), which we would have to create from the events/alarms data.
+
+## Experiment tracking
+Experiment - Solution Architecture - Metrics - Pros - Cons
+2-stage basic - Stage 1 LightGBM on normal data, predicts power production under normal operation - Metrics - Pros - Cons
+                Stage 2 LightGBM on all data, predicts multiplier to prediction on stage 1
+                Whole pipiline at time t predicts actual power production at t+1 as 
+                predicted normal power production at t+1 (from stage 1) * predicted availability_factor at t+1 (from stage 2)

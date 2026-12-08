@@ -220,7 +220,11 @@ def attach_probability(payload: dict | None = None) -> None:
 def predict_proba(frame: pl.DataFrame, payload: dict | None = None) -> np.ndarray:
     payload = payload or joblib.load(CLF_PATH)
     features = payload["features"]
-    work = frame.with_columns(pl.col("turbine_id").cast(pl.Utf8)).sort(["turbine_id", "timestamp"])
+    work = frame.with_columns(
+        pl.col("turbine_id").cast(pl.Utf8),
+        pl.int_range(0, pl.len()).alias("_row_id"),
+    )
+    work = work.sort(["turbine_id", "timestamp"])
     if "wind_speed_lag1" not in work.columns:
         work = work.with_columns(
             pl.col("wind_speed").shift(1).over("turbine_id").alias("wind_speed_lag1"),
@@ -234,7 +238,9 @@ def predict_proba(frame: pl.DataFrame, payload: dict | None = None) -> np.ndarra
         )
         work = work.join(available, on=["timestamp", "turbine_id"], how="left")
     require_columns(work.columns, features, "outage probability")
-    return np.asarray(payload["model"].predict_proba(model_matrix(work, features))[:, 1], dtype=float)
+    proba = np.asarray(payload["model"].predict_proba(model_matrix(work, features))[:, 1], dtype=float)
+    ordered = work.select("_row_id").with_columns(pl.Series("_p", proba)).sort("_row_id")
+    return ordered.get_column("_p").to_numpy()
 
 
 def run() -> int:
