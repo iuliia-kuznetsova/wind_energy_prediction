@@ -1,0 +1,28 @@
+{
+  "mode": "ladder_reference",
+  "classifier_oof": true,
+  "pin_threads": true,
+  "thread_count": 8,
+  "n_jobs": 8,
+  "selected_threshold": 0.8,
+  "val": {
+    "delivered_mae": 37.5285,
+    "skill": 0.6019,
+    "stage1_mae": 43.1767,
+    "stage1_bias": -13.1604,
+    "stopped_mae": 10.2174,
+    "derated_mae": 467.5878
+  },
+  "test": {
+    "delivered_mae": 34.6648,
+    "skill": 0.6477,
+    "stage1_mae": 42.321,
+    "stage1_bias": 5.5634,
+    "stopped_mae": 62.4484,
+    "derated_mae": 597.9059
+  },
+  "vs_legacy_kw": {
+    "val": -0.1128,
+    "test": -0.0173
+  }
+}

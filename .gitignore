@@ -246,3 +246,14 @@ logs/
 mlflow.db
 mlflow_artifacts/
 mlruns/
+
+# Experiment-local artefacts (src/, README, metrics/decision/bootstrap/train_config stay tracked)
+experiments/**/models/
+experiments/**/mlflow_artifacts/
+experiments/**/logs/
+experiments/**/results/prepared/
+experiments/**/results/_previous/
+experiments/_template/models/
+experiments/_template/mlflow_artifacts/
+experiments/_template/logs/
+experiments/_template/results/

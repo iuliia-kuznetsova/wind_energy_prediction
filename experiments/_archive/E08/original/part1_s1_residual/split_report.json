@@ -1,0 +1,45 @@
+{
+  "excluded_years": [
+    2016,
+    2017
+  ],
+  "rows_removed_by_year_exclusion": 629856,
+  "excluded_from_train_and_validation": [
+    4
+  ],
+  "excluded_from_test": [
+    1,
+    3,
+    4,
+    5,
+    6
+  ],
+  "rows": {
+    "train": 1314720,
+    "val": 262800,
+    "test": 52704
+  },
+  "availability_factor": {
+    "threshold_kw": 102.5,
+    "ratio_max": 1.25,
+    "rows": 1630224,
+    "rows_above_threshold": 1246397,
+    "clipped_to_0": 25704,
+    "raw_above_1": 568120,
+    "share_raw_above_1_among_stable_ratios": 0.45581,
+    "clipped_to_ratio_max": 33065,
+    "actual_above_available": 568120,
+    "share_actual_above_available": 0.348492,
+    "low_wind_guard_rows": 383785,
+    "target_null": 17526,
+    "correction_gt_1": 568120,
+    "share_correction_gt_1": 0.352279,
+    "power_available_source": "stage 1 model prediction (OOF on the training period)",
+    "note": "availability_factor is [0, 1] for reporting. availability_correction is [0, 1.25] and is the stage 2 target. Values above 1 correct stage 1 under-prediction, not physical availability above 100%."
+  },
+  "time_split": {
+    "train": "through 2022",
+    "validation": "2023",
+    "test": "2024"
+  }
+}

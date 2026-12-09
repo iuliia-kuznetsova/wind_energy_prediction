@@ -1,8 +1,19 @@
 # Experiment log — Kelmarsh two-stage forecast
 
-Archived experiments live under `experiments/`. Production code stays in `src/`. Experiment scripts were **not** adapted to the cleaned tree; rerun them at tag `pre-cleanup`.
+Archived original-split experiments live under `experiments/` (and `experiments/_archive/`). The expanded-split ladder is `e01`…`e13` / `a1`–`a3` on `rerun/expanded-ladder`. Production code is still in top-level `src/` until Phase 3.
 
-**Acceptance criteria (all later experiments).** Select on validation delivered MAE. Keep a change only if validation MAE improves by at least **0.15 kW**. NESO presets: the richer set must beat the simpler one by more than 0.15 kW. Gated correction: delivered MAE may not worsen by more than **0.3 kW**. Test (turbine 2, 2024) is for reporting only. If validation improves but test worsens materially, do not promote. Validation MAE is **not comparable** between the original split (turbine 4 and 2016–2017 excluded) and the expanded split (all turbines, 2016–2022 / 2023).
+**Expanded-split references (template production config, 2026-12-09).**
+
+| | Test MAE | Val MAE | Skill (test / val) | Stage 1 MAE / bias (test) | Classifier |
+| --- | ---: | ---: | --- | --- | --- |
+| **Legacy in-sample** (check a) | **34.6821** | **37.6413** | 0.6475 / 0.6007 | 42.321 / +5.5634 | in-sample |
+| **Ladder reference** (check b) | **34.6648** | **37.5285** | 0.6477 / 0.6019 | 42.321 / +5.5634 | OOF, 5 folds |
+
+Files: `results/legacy_reference.json`, `results/ladder_reference.json`. The **final pipeline uses OOF classifier probabilities**. 34.6821 / 37.6413 are the legacy in-sample match to cleaned production, not the ladder target.
+
+Original-split E01–E15 numbers below are appendix material. Do not mix them with the expanded ladder.
+
+**Acceptance criteria (expanded ladder).** Select on validation delivered MAE. Keep a change only if validation MAE improves by at least **0.15 kW**. NESO presets: the richer set must beat the simpler one by more than 0.15 kW. Gated correction: same 0.15 kW rule (no 0.3 kW clause). Test (turbine 2, 2024) is for reporting only. If validation improves but test worsens materially, do not promote. Validation MAE is **not comparable** between the original split (turbine 4 and 2016–2017 excluded) and the expanded split (all turbines, 2016–2022 / 2023).
 
 ## Summary
 
@@ -35,9 +46,9 @@ E14 expanded split plus the E07 binary stop/derate classifier. No separate E16 f
 - No NESO features, no gated correction, no `p_derated_next`, no multiclass probabilities.
 - Final delivered power clipped to [0, 2150] kW.
 
-Expected test (turbine 2, 2024): delivered MAE **34.68 kW**, skill vs persistence **0.647**, stage 1 MAE **42.32 kW**, stage 1 bias **+5.56 kW**, stopped-only MAE **50.91 kW**, derated-only MAE **585.42 kW**. Expected validation delivered MAE **37.64 kW** (2023, all turbines). Recorded in `results/evaluation.json` as 34.6821 / 0.6475 / 42.321 / +5.5634 / 50.9121 / 585.4181 and val 37.6413.
+Those 34.6821 / 37.6413 figures are the **legacy in-sample** production match (classifier probabilities trained on the full train set, threads unset). The expanded ladder and the intended final pipeline use **OOF** classifier probabilities: test **34.6648**, val **37.5285** (`results/ladder_reference.json`).
 
-Verified 2026-12-09 on `cleanup/final-solution` after dropping the NESO join and wiring the classifier into `src.main` (stage 1 reused; stage 2 rebuilt). Same numbers; delivered MAE Δ = 0.0021 kW.
+Verified 2026-12-09 on `cleanup/final-solution` after dropping the NESO join and wiring the classifier into `src.main` (stage 1 reused; stage 2 rebuilt). Same in-sample numbers; delivered MAE Δ = 0.0021 kW. Template check (a) reproduced 34.6821 / 37.6413 exactly.
 
 ## Known limitations
 

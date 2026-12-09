@@ -1,0 +1,173 @@
+{
+  "features": [
+    "turbine_id",
+    "availability_lag1",
+    "availability_lag6",
+    "availability_roll_6h_mean",
+    "availability_roll_6h_std",
+    "availability_roll_24h_mean",
+    "availability_roll_24h_std",
+    "pitch_angle",
+    "rotor_speed",
+    "yaw_error",
+    "wind_speed",
+    "wind_gust",
+    "wind_speed_lag1",
+    "wind_speed_lag3",
+    "wind_speed_std_30m",
+    "wind_speed_ramp_1h",
+    "farm_wind_speed_mean",
+    "farm_power_others_total",
+    "farm_availability_others",
+    "state_label_lag1",
+    "days_since_last_stop",
+    "recent_stop_count_6h",
+    "recent_stop_count_24h",
+    "current_stop_duration_hours",
+    "power_available"
+  ],
+  "label_agreement": {
+    "rows": 2839104,
+    "event_positive": 69489,
+    "power_stopped_positive": 159248,
+    "power_derated_positive": 1161,
+    "power_any_positive": 160409,
+    "both_positive": 55901,
+    "event_only": 13588,
+    "power_only": 104508,
+    "neither": 2665107,
+    "agreement": 0.958404,
+    "note": "Labels are kept separate. The classifier trains on the event/state target only."
+  },
+  "fit_seconds": 4447.3,
+  "best_iteration": 1596,
+  "tree_count": 1597,
+  "val_pr_auc": 0.9003,
+  "val_brier": 0.0221,
+  "selected_threshold": 0.8,
+  "threshold_grid": [
+    {
+      "threshold": 0.1,
+      "precision": 0.1513,
+      "recall": 0.98,
+      "f1": 0.2621,
+      "false_alarm_rate": 0.1205,
+      "confusion_matrix": {
+        "tn": 268679,
+        "fp": 36802,
+        "fn": 134,
+        "tp": 6559
+      }
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.2225,
+      "recall": 0.9707,
+      "f1": 0.3621,
+      "false_alarm_rate": 0.0743,
+      "confusion_matrix": {
+        "tn": 282784,
+        "fp": 22697,
+        "fn": 196,
+        "tp": 6497
+      }
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.2866,
+      "recall": 0.9607,
+      "f1": 0.4415,
+      "false_alarm_rate": 0.0524,
+      "confusion_matrix": {
+        "tn": 289479,
+        "fp": 16002,
+        "fn": 263,
+        "tp": 6430
+      }
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.3531,
+      "recall": 0.951,
+      "f1": 0.515,
+      "false_alarm_rate": 0.0382,
+      "confusion_matrix": {
+        "tn": 293822,
+        "fp": 11659,
+        "fn": 328,
+        "tp": 6365
+      }
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.4226,
+      "recall": 0.938,
+      "f1": 0.5826,
+      "false_alarm_rate": 0.0281,
+      "confusion_matrix": {
+        "tn": 296902,
+        "fp": 8579,
+        "fn": 415,
+        "tp": 6278
+      }
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.5011,
+      "recall": 0.9228,
+      "f1": 0.6495,
+      "false_alarm_rate": 0.0201,
+      "confusion_matrix": {
+        "tn": 299332,
+        "fp": 6149,
+        "fn": 517,
+        "tp": 6176
+      }
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.5898,
+      "recall": 0.9003,
+      "f1": 0.7127,
+      "false_alarm_rate": 0.0137,
+      "confusion_matrix": {
+        "tn": 301290,
+        "fp": 4191,
+        "fn": 667,
+        "tp": 6026
+      }
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.6947,
+      "recall": 0.8691,
+      "f1": 0.7722,
+      "false_alarm_rate": 0.0084,
+      "confusion_matrix": {
+        "tn": 302925,
+        "fp": 2556,
+        "fn": 876,
+        "tp": 5817
+      }
+    }
+  ],
+  "selected_val_metrics": {
+    "threshold": 0.8,
+    "precision": 0.6947,
+    "recall": 0.8691,
+    "f1": 0.7722,
+    "false_alarm_rate": 0.0084,
+    "confusion_matrix": {
+      "tn": 302925,
+      "fp": 2556,
+      "fn": 876,
+      "tp": 5817
+    }
+  },
+  "val_recall_stopped": 0.8833,
+  "val_recall_derated": 0.447,
+  "val_positive_rate": 0.02144,
+  "model": "models/outage_clf.joblib",
+  "classifier_oof": true,
+  "note": "Threshold selected on expanded validation F1. Test is not used for selection."
+}

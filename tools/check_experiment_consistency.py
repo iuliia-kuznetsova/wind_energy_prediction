@@ -1,0 +1,91 @@
+"""Diff each experiment's src/ against experiments/_template. config_<id>.py may differ."""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.experiment_specs import LADDER_ORDER, SPECS
+
+TEMPLATE_SRC = ROOT / "experiments" / "_template" / "src"
+
+
+def _rel_key(path: Path, exp_id: str) -> str:
+    name = path.name
+    if name == f"config_{exp_id}.py":
+        return "config_template.py"
+    if name == f"main_{exp_id}.py":
+        return "main_template.py"
+    return name
+
+
+def _file_map(src_dir: Path, exp_id: str | None) -> dict[str, Path]:
+    mapping: dict[str, Path] = {}
+    for path in sorted(src_dir.glob("*.py")):
+        key = path.name if exp_id is None else _rel_key(path, exp_id)
+        mapping[key] = path
+    return mapping
+
+
+def check_one(exp_id: str) -> list[str]:
+    spec = SPECS[exp_id]
+    src_dir = ROOT / "experiments" / exp_id / "src"
+    if not src_dir.exists():
+        return [f"{exp_id}: missing {src_dir}"]
+    allowed = set(spec.get("allowed", [f"config_{exp_id}.py"]))
+    allowed.add(f"config_{exp_id}.py")
+    template = _file_map(TEMPLATE_SRC, None)
+    experiment = _file_map(src_dir, exp_id)
+    problems: list[str] = []
+    extra = sorted(set(experiment) - set(template))
+    missing = sorted(set(template) - set(experiment))
+    if extra:
+        problems.append(f"{exp_id}: extra files {extra}")
+    if missing:
+        problems.append(f"{exp_id}: missing files {missing}")
+    for key in sorted(set(template) & set(experiment)):
+        left = template[key].read_text(encoding="utf-8").splitlines(keepends=True)
+        right = experiment[key].read_text(encoding="utf-8").splitlines(keepends=True)
+        if left == right:
+            continue
+        dest_name = experiment[key].name
+        if dest_name in allowed or key == "config_template.py":
+            print(f"{exp_id}: allowed diff {dest_name} ({sum(1 for _ in difflib.unified_diff(left, right))} diff lines)")
+            continue
+        diff = "".join(difflib.unified_diff(left, right, fromfile=f"_template/{key}", tofile=f"{exp_id}/{dest_name}"))
+        problems.append(f"{exp_id}: unexpected diff in {dest_name}\n{diff}")
+    return problems
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Check experiment src/ against _template")
+    parser.add_argument("experiment_id", nargs="?")
+    args = parser.parse_args()
+    ids = [args.experiment_id] if args.experiment_id else LADDER_ORDER
+    all_problems: list[str] = []
+    for exp_id in ids:
+        if exp_id not in SPECS:
+            all_problems.append(f"unknown experiment {exp_id}")
+            continue
+        problems = check_one(exp_id)
+        if problems:
+            all_problems.extend(problems)
+        else:
+            print(f"{exp_id}: OK")
+    if all_problems:
+        print("\nFAILURES")
+        for item in all_problems:
+            print(item)
+        return 1
+    print("all experiments match the template outside allowed differences")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

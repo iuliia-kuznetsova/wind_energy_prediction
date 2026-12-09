@@ -1,0 +1,37 @@
+{
+  "mode": "legacy_in_sample_reference",
+  "note": "Template check (a): in-sample classifier probabilities, threads unset. This is the production match to 34.6821 / 37.6413. It is not the ladder reference. The ladder and the final pipeline use OOF classifier probabilities (check b).",
+  "classifier_oof": false,
+  "pin_threads": false,
+  "thread_count": null,
+  "n_jobs": null,
+  "tolerance_kw": 0.01,
+  "passed": true,
+  "val": {
+    "delivered_mae": 37.6413,
+    "skill": 0.6007,
+    "stage1_mae": 43.1767,
+    "stage1_bias": -13.1604,
+    "stopped_mae": 9.5779,
+    "derated_mae": 458.6819
+  },
+  "test": {
+    "delivered_mae": 34.6821,
+    "skill": 0.6475,
+    "stage1_mae": 42.321,
+    "stage1_bias": 5.5634,
+    "stopped_mae": 50.9121,
+    "derated_mae": 585.4181
+  },
+  "delta_vs_target_kw": {
+    "val": 0.0,
+    "test": 0.0
+  },
+  "artefacts": "results/template_legacy_match/",
+  "cpu": {
+    "model": "Intel(R) Core(TM) Ultra 7 155H",
+    "machine": "AMD64",
+    "cpu_count_logical": 22,
+    "cpu_count_physical": 16
+  }
+}

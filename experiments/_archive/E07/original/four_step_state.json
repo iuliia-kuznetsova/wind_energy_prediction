@@ -1,0 +1,7 @@
+{
+  "keep_calibration": false,
+  "keep_classifier": true,
+  "keep_gated": false,
+  "neso": "none",
+  "decision": "Kept uncalibrated RMSE stage 1; outage probability feature; NESO preset `none` (0 features). NESO was selected on validation delivered MAE, preferring the simplest set unless a richer set improved MAE by more than 0.15 kW."
+}

@@ -1,0 +1,19 @@
+{
+  "train_timestamps": 1440,
+  "val_timestamps": 288,
+  "test_timestamps": 288,
+  "train_start": "2022-12-22 00:00:00+00:00",
+  "train_end": "2022-12-31 23:50:00+00:00",
+  "val_start": "2023-01-08 08:40:00+00:00",
+  "val_end": "2023-01-10 08:30:00+00:00",
+  "test_start": "2024-01-02 14:20:00+00:00",
+  "test_end": "2024-01-04 14:10:00+00:00",
+  "rows": 12096,
+  "states": [
+    "derated",
+    "normal",
+    "stopped"
+  ],
+  "stopped_rows": 9,
+  "derated_rows": 10
+}

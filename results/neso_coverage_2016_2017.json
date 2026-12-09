@@ -1,0 +1,131 @@
+{
+  "raw_dir": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\data\\raw",
+  "files": [
+    {
+      "file": "demanddata_2016.csv",
+      "year": 2016,
+      "rows": 17568,
+      "expected_settlement_periods": 17568,
+      "missing_settlement_periods": 0,
+      "date_min": "2016-01-01",
+      "date_max": "2016-12-31",
+      "years_in_file": [
+        2016
+      ]
+    },
+    {
+      "file": "demanddata_2017.csv",
+      "year": 2017,
+      "rows": 17520,
+      "expected_settlement_periods": 17520,
+      "missing_settlement_periods": 0,
+      "date_min": "2017-01-01",
+      "date_max": "2017-12-31",
+      "years_in_file": [
+        2017
+      ]
+    },
+    {
+      "file": "demanddata_2018.csv",
+      "year": 2018,
+      "rows": 17520,
+      "expected_settlement_periods": 17520,
+      "missing_settlement_periods": 0,
+      "date_min": "2018-01-01",
+      "date_max": "2018-12-31",
+      "years_in_file": [
+        2018
+      ]
+    },
+    {
+      "file": "demanddata_2019.csv",
+      "year": 2019,
+      "rows": 17520,
+      "expected_settlement_periods": 17520,
+      "missing_settlement_periods": 0,
+      "date_min": "2019-01-01",
+      "date_max": "2019-12-31",
+      "years_in_file": [
+        2019
+      ]
+    },
+    {
+      "file": "demanddata_2020.csv",
+      "year": 2020,
+      "rows": 17568,
+      "expected_settlement_periods": 17568,
+      "missing_settlement_periods": 0,
+      "date_min": "2020-01-01",
+      "date_max": "2020-12-31",
+      "years_in_file": [
+        2020
+      ]
+    },
+    {
+      "file": "demanddata_2021.csv",
+      "year": 2021,
+      "rows": 17520,
+      "expected_settlement_periods": 17520,
+      "missing_settlement_periods": 0,
+      "date_min": "2021-01-01",
+      "date_max": "2021-12-31",
+      "years_in_file": [
+        2021
+      ]
+    },
+    {
+      "file": "demanddata_2022.csv",
+      "year": 2022,
+      "rows": 17520,
+      "expected_settlement_periods": 17520,
+      "missing_settlement_periods": 0,
+      "date_min": "2022-01-01",
+      "date_max": "2022-12-31",
+      "years_in_file": [
+        2022
+      ]
+    },
+    {
+      "file": "demanddata_2023.csv",
+      "year": 2023,
+      "rows": 17520,
+      "expected_settlement_periods": 17520,
+      "missing_settlement_periods": 0,
+      "date_min": "2023-01-01",
+      "date_max": "2023-12-31",
+      "years_in_file": [
+        2023
+      ]
+    },
+    {
+      "file": "demanddata_2024.csv",
+      "year": 2024,
+      "rows": 17568,
+      "expected_settlement_periods": 17568,
+      "missing_settlement_periods": 0,
+      "date_min": "2024-01-01",
+      "date_max": "2024-12-31",
+      "years_in_file": [
+        2024
+      ]
+    }
+  ],
+  "years_present": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "missing_years_2016_2017": [],
+  "missing_settlement_periods_2016_2017": {
+    "2016": 0,
+    "2017": 0
+  },
+  "covers_2016_2017": true,
+  "note": "Missing years mean those settlement periods cannot be joined onto 2016\u20132017 SCADA. This is a coverage report, not a training run."
+}

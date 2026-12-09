@@ -1,0 +1,60 @@
+{
+  "legacy_files_read": {
+    "n_paths": 17,
+    "all_under_template": true,
+    "outside": [],
+    "suffixes": [
+      ".joblib",
+      ".parquet"
+    ]
+  },
+  "ladder_files_read": {
+    "n_paths": 17,
+    "all_under_template": true,
+    "outside": [],
+    "suffixes": [
+      ".joblib",
+      ".parquet"
+    ]
+  },
+  "mlflow_db": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\_template\\mlflow_artifacts\\mlflow.db",
+  "mlflow_db_exists": true,
+  "mlflow_db_bytes": 1544192,
+  "mlflow_n_runs": 12,
+  "mlflow_run_names": [
+    "template",
+    "stage1",
+    "stage2",
+    "template",
+    "stage1",
+    "stage2",
+    "template",
+    "stage1",
+    "stage2",
+    "template",
+    "stage1",
+    "stage2"
+  ],
+  "log_dir": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\_template\\logs",
+  "log_count": 18,
+  "log_names": [
+    "logs_data_preprocessing.json",
+    "logs_data_splitting_stage1.json",
+    "logs_data_splitting_stage2.json",
+    "logs_evaluating.json",
+    "logs_features_engineering_stage1.json",
+    "logs_features_engineering_stage2.json",
+    "logs_main.json",
+    "logs_mlflow_tracking.json",
+    "logs_modelling_stage1.json",
+    "logs_modelling_stage2.json",
+    "logs_outage_classifier.json",
+    "logs_prediction.json",
+    "run_20261209T145329Z_template.log",
+    "run_20261209T145431Z_template.log",
+    "run_20261209T145608Z_template.log",
+    "run_20261209T150020Z_template.log",
+    "run_20261209T150443Z_template_legacy.log",
+    "run_20261209T174530Z_template.log"
+  ]
+}

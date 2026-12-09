@@ -1,0 +1,13 @@
+{
+  "accepted": false,
+  "reasons": [
+    "Validation delivered MAE 34.2946 did not improve from 34.21 kW.",
+    "Test delivered MAE 35.0195 is worse than 34.85 kW.",
+    "Derated recall 0.7423 vs combined-classifier 0.474.",
+    "Stopped recall 0.9168 vs combined-classifier 0.891.",
+    "Derated-only test MAE 631.0346 vs production 596.64 kW.",
+    "Stopped-only test MAE 90.7683 vs production 65.14 kW."
+  ],
+  "val_mae": 34.2946,
+  "test_mae": 35.0195
+}
