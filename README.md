@@ -62,6 +62,8 @@ Metric to evaluate quality of the model is MAE (mean absolute error) - the avera
 - Shared files (`README.md`, `requirements.txt`, `.gitignore`) can be edited by anyone, but announce it in the slack group first.
 - We always work inside the virtual environment.
 Thus always activate the virtual environment `.venv_wind_energy/`, if you write jupiter notebook select `.venv_wind_energy/` as a kernel (**Select Kernel → Python Environments → .venv_wind_energy**)
+
+Verified cleanup environment (`.venv_cleanup/`, Python **3.11.9**): catboost **1.2.10**, polars **2.2.0**, pandas **3.1.1**, numpy **2.4.6**, scikit-learn **1.9.1**, shap **0.51.0**, python-json-logger **4.2.0**.
 - We record exact library versions in `requirements.txt`. 
 After installing a new library, run `pip freeze > requirements.txt` (and announce it in the slack group, since it's a shared file).
 - We never commit to github `.venv_wind_energy/`, datasets or logs.
@@ -78,13 +80,16 @@ wind_energy_prediction/
 ├── logs/                  # running logs (not committed to github)
 ├── models/                # saved trained models
 ├── results/               # plots, metrics, reports
-├── src/                   # python code and jypiter notebooks
+├── src/                   # production pipeline
+├── experiments/           # archived experiments (not production)
 ├── notes_deepali.md       # personal notes
 ├── notes_iuliia.md        # personal notes
 ├── notes_nazifa.md        # personal notes
 ├── .gitignore             # list of files that are not commited to github
 ├── LICENSE                # mit license (do not change this file)
 ├── README.md              # information about the project
+├── README_EXPERIMENTS.md  # experiment log E01–E15
+├── eda_results.ipynb      # presentation notebook
 └── requirements.txt       # exact library versions that installed into the virtual environment
 ```
 

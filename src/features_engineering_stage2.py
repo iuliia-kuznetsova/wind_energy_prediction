@@ -28,16 +28,12 @@ import polars as pl
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.add_neso_demand import attach_demand_features
 from src.config import (
     MIN_DENOM_FRAC,
-    NESO_PRESET_FULL,
     RATED_KW,
     SETTINGS,
-    active_neso_features,
     require_columns,
     unique_keep_order,
-    validate_neso_features,
 )
 from src.data_preprocessing import PREP_DIR
 from src.features_engineering_stage1 import (
@@ -108,7 +104,6 @@ STAGE2_COLUMNS = [
     "recent_stop_count_24h",
     "current_stop_duration_hours",
     "time_since_last_curtailment",
-    *NESO_PRESET_FULL,
 ]
 
 BASE_STAGE2_FEATURES = [
@@ -121,7 +116,6 @@ BASE_STAGE2_FEATURES = [
         "availability_correction",
         "recent_stop_count_6h",
         "current_stop_duration_hours",
-        *NESO_PRESET_FULL,
     }
 ]
 LEAKAGE_COLUMNS = {
@@ -142,11 +136,10 @@ def stage2_model_features() -> list[str]:
         from src.inference_config import load_inference_config
 
         extras = list(load_inference_config().get("stage2_extra_features") or [])
-    neso = active_neso_features()
-    banned = [name for name in extras + neso if name in LEAKAGE_COLUMNS]
+    banned = [name for name in extras if name in LEAKAGE_COLUMNS]
     if banned:
-        raise RuntimeError(f"Stage 2 extra/NESO list contains leakage or target columns: {banned}")
-    return unique_keep_order(BASE_STAGE2_FEATURES + neso + extras)
+        raise RuntimeError(f"Stage 2 extra feature list contains leakage or target columns: {banned}")
+    return unique_keep_order(BASE_STAGE2_FEATURES + extras)
 
 
 STAGE2_MODEL_FEATURES = stage2_model_features()
@@ -361,9 +354,6 @@ def run() -> int:
     verify(df)
     drop = [column for column in HELPER_COLUMNS if column in df.columns]
     published = df.drop(drop).sort(["turbine", "timestamp"])
-    published = attach_demand_features(published)
-    require_columns(published.columns, NESO_PRESET_FULL, "features_stage2 NESO join")
-    validate_neso_features(published.columns, "features_stage2")
     published.write_parquet(FEATURES_STAGE2_PATH)
     report = {
         "rows": published.height,
@@ -377,12 +367,6 @@ def run() -> int:
             "Values above 1 correct stage 1 under-prediction, not physical availability above 100%."
         ),
         "availability_lags": "computed from availability_correction, shifted to the forecast origin",
-        "neso_demand_features_joined": NESO_PRESET_FULL,
-        "neso_demand_features_in_model": active_neso_features(),
-        "neso_demand_note": (
-            "Joined at forecast origin (timestamp - 10min) with a backward as-of merge. "
-            "Percentiles fit on 2018-01-01 through 2021-12-31 only."
-        ),
         "outputs": ["data/prep/features_stage2.parquet", "data/prep/feature_report_stage2.json"],
     }
     (PREP_DIR / "feature_report_stage2.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

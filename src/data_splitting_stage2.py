@@ -24,7 +24,7 @@ import polars as pl
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.config import MIN_DENOM_FRAC, NESO_PRESET_FULL, RATED_KW, SETTINGS
+from src.config import MIN_DENOM_FRAC, RATED_KW, SETTINGS
 from src.data_preprocessing import (
     DEFAULT_EXCLUDE_TEST,
     DEFAULT_EXCLUDE_TRAIN,
@@ -90,7 +90,6 @@ def stage2_frame(df: pl.DataFrame) -> pl.DataFrame:
         "recent_stop_count_24h",
         "current_stop_duration_hours",
         "time_since_last_curtailment",
-        *NESO_PRESET_FULL,
     ).select(STAGE2_COLUMNS)
 
 

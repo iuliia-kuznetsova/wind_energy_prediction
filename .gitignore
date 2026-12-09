@@ -152,6 +152,7 @@ activemq-data/
 
 # Environments
 .venv_wind_energy
+.venv_cleanup
 .env
 .envrc
 .venv
@@ -232,10 +233,11 @@ data_interim/
 data_final/
 *.csv
 *.parquet
-.json
-.xml
-.yaml
-.yml
+
+# Generated model binaries (keep inference_config.json)
+models/*.joblib
+models/*.cbm
+!models/inference_config.json
 
 # Running logs
 logs/
@@ -243,3 +245,4 @@ logs/
 # MLflow tracking store
 mlflow.db
 mlflow_artifacts/
+mlruns/

@@ -1,4 +1,4 @@
-"""Wind-speed bins shared by residual calibration and evaluation."""
+"""Wind-speed bins used by evaluation plots."""
 
 from __future__ import annotations
 

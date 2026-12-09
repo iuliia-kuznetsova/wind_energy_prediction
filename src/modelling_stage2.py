@@ -29,9 +29,7 @@ from src.config import (
     CATBOOST_PARAMS_STAGE2,
     RANDOM_STATE,
     SETTINGS,
-    active_neso_features,
     require_columns,
-    validate_neso_features,
 )
 from src.data_preprocessing import PREP_DIR
 from src.features_engineering_stage2 import stage2_model_features
@@ -59,17 +57,13 @@ def run() -> int:
     train = pl.read_parquet(train_path)
     val = pl.read_parquet(val_path)
     features = stage2_model_features()
-    neso = active_neso_features()
     require_columns(train.columns, features + [TARGET], "stage2_train")
     require_columns(val.columns, features + [TARGET], "stage2_val")
-    validate_neso_features(train.columns, "stage2_train")
-    validate_neso_features(features, "stage 2 model feature list")
     labelled = train.filter(pl.col(TARGET).is_not_null())
     if labelled.height == 0:
         log.error("Stage 2 training file has no availability_correction")
         return 1
     log.info("stage 2 model features (%s): %s", len(features), features)
-    log.info("stage 2 NESO demand features (%s): %s", len(neso), neso)
     log.info(
         "stage 2 target: %s  ratio_max=%s  (values > 1 correct stage 1 under-prediction)",
         TARGET,
@@ -101,7 +95,6 @@ def run() -> int:
             "algorithm": "catboost.CatBoostRegressor",
             "best_iteration": model.get_best_iteration(),
             "tree_count": model.tree_count_,
-            "neso_features": neso,
         },
         MODEL_PATH,
     )
@@ -119,7 +112,6 @@ def run() -> int:
         "target": TARGET,
         "ratio_max": SETTINGS.ratio_max,
         "model_features": features,
-        "neso_demand_features": neso,
         "cat_features": categorical_features(features),
         "note": (
             "availability_correction values above 1 correct stage 1 under-prediction; "
@@ -137,7 +129,6 @@ def run() -> int:
                 "training_rows": train.height,
                 "labelled_rows": labelled.height,
                 "n_features": len(features),
-                "n_neso_features": len(neso),
                 "ratio_max": SETTINGS.ratio_max,
                 "target": TARGET,
                 "best_iteration": model.get_best_iteration(),

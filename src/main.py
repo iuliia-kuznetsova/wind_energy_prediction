@@ -9,13 +9,14 @@
     5. Model stage 1 and impute available power
     6. Engineer stage 2 features from that prediction
     7. Split stage 2 into train, validation and test
-    8. Model stage 2
-    9. Predict validation and test
-    10. Evaluate the predictions
+    8. Train the stop/derate classifier and attach p_stopped_or_derated_next
+    9. Model stage 2
+    10. Predict validation and test
+    11. Evaluate the predictions
 
     Usage:
         python -m src.main
-        python -m src.main --skip-preprocessing --skip-features-stage1 --skip-split-stage1 --skip-model-stage1 --skip-features-stage2 --skip-split-stage2 --skip-model-stage2 --skip-prediction --skip-evaluating
+        python -m src.main --skip-preprocessing --skip-features-stage1 --skip-split-stage1 --skip-model-stage1 --skip-features-stage2 --skip-split-stage2 --skip-outage-classifier --skip-model-stage2 --skip-prediction --skip-evaluating
 '''
 
 import argparse
@@ -44,6 +45,7 @@ from src.mlflow_tracking import pipeline_run
 from src.modelling_stage1 import publish_power_available
 from src.modelling_stage1 import run as run_model_stage1
 from src.modelling_stage2 import run as run_model_stage2
+from src.outage_classifier import run as run_outage_clf
 from src.prediction import run as run_prediction
 
 logger = setup_logging('main')
@@ -65,6 +67,7 @@ def parse_args(argv: list | None = None) -> argparse.Namespace:
     parser.add_argument('--skip-model-stage1', action='store_true')
     parser.add_argument('--skip-features-stage2', action='store_true')
     parser.add_argument('--skip-split-stage2', action='store_true')
+    parser.add_argument('--skip-outage-classifier', action='store_true')
     parser.add_argument('--skip-model-stage2', action='store_true')
     parser.add_argument('--skip-prediction', action='store_true')
     parser.add_argument('--skip-evaluating', action='store_true')
@@ -125,7 +128,7 @@ def _run_model_steps_body(args: argparse.Namespace) -> None:
         logger.info('STEP 6: Skipping feature engineering for stage 2')
         logger.info('STEP 6 DONE')
     else:
-        logger.info('STEP 6: Feature engineering for stage 2 (includes NESO demand join)')
+        logger.info('STEP 6: Feature engineering for stage 2')
         _step('STEP 6', run_features_stage2())
 
     if args.skip_split_stage2:
@@ -139,26 +142,33 @@ def _run_model_steps_body(args: argparse.Namespace) -> None:
             exclude_test=args.exclude_test,
         ))
 
-    if args.skip_model_stage2:
-        logger.info('STEP 8: Skipping stage 2 modelling')
+    if args.skip_outage_classifier:
+        logger.info('STEP 8: Skipping stop/derate classifier')
         logger.info('STEP 8 DONE')
     else:
-        logger.info('STEP 8: Modelling on stage 2')
-        _step('STEP 8', run_model_stage2())
+        logger.info('STEP 8: Stop/derate classifier (p_stopped_or_derated_next)')
+        _step('STEP 8', run_outage_clf())
 
-    if args.skip_prediction:
-        logger.info('STEP 9: Skipping prediction')
+    if args.skip_model_stage2:
+        logger.info('STEP 9: Skipping stage 2 modelling')
         logger.info('STEP 9 DONE')
     else:
-        logger.info('STEP 9: Prediction')
-        _step('STEP 9', run_prediction())
+        logger.info('STEP 9: Modelling on stage 2')
+        _step('STEP 9', run_model_stage2())
 
-    if args.skip_evaluating:
-        logger.info('STEP 10: Skipping evaluating')
+    if args.skip_prediction:
+        logger.info('STEP 10: Skipping prediction')
         logger.info('STEP 10 DONE')
     else:
-        logger.info('STEP 10: Evaluating')
-        _step('STEP 10', run_evaluating())
+        logger.info('STEP 10: Prediction')
+        _step('STEP 10', run_prediction())
+
+    if args.skip_evaluating:
+        logger.info('STEP 11: Skipping evaluating')
+        logger.info('STEP 11 DONE')
+    else:
+        logger.info('STEP 11: Evaluating')
+        _step('STEP 11', run_evaluating())
 
 
 def _run_model_steps(args: argparse.Namespace) -> None:

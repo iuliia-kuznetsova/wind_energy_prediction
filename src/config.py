@@ -44,19 +44,6 @@ CATBOOST_PARAMS_STAGE2 = {
     "verbose": 100,
     "allow_writing_files": False,
 }
-CATBOOST_PARAMS_RESIDUAL = {
-    "loss_function": "RMSE",
-    "iterations": 500,
-    "learning_rate": 0.03,
-    "depth": 4,
-    "l2_leaf_reg": 5.0,
-    "random_seed": RANDOM_STATE,
-    "grow_policy": "SymmetricTree",
-    "od_type": "Iter",
-    "od_wait": 50,
-    "verbose": 100,
-    "allow_writing_files": False,
-}
 CATBOOST_PARAMS_OUTAGE_CLF = {
     "loss_function": "Logloss",
     "iterations": 2000,
@@ -71,98 +58,22 @@ CATBOOST_PARAMS_OUTAGE_CLF = {
     "verbose": 100,
     "allow_writing_files": False,
 }
-CATBOOST_PARAMS_MULTICLASS_CLF = {
-    "loss_function": "MultiClass",
-    "iterations": 2000,
-    "learning_rate": 0.03,
-    "depth": 5,
-    "l2_leaf_reg": 3.0,
-    "random_seed": RANDOM_STATE,
-    "auto_class_weights": "Balanced",
-    "classes_count": 3,
-    "grow_policy": "SymmetricTree",
-    "od_type": "Iter",
-    "od_wait": 100,
-    "verbose": 100,
-    "allow_writing_files": False,
-}
-CATBOOST_PARAMS_ABNORMAL_STAGE2 = {
-    "loss_function": "RMSE",
-    "iterations": 1000,
-    "learning_rate": 0.03,
-    "depth": 5,
-    "l2_leaf_reg": 5.0,
-    "random_seed": RANDOM_STATE,
-    "grow_policy": "SymmetricTree",
-    "od_type": "Iter",
-    "od_wait": 50,
-    "verbose": 100,
-    "allow_writing_files": False,
-}
 
 RESIDUAL_WS_EDGES = [0.0, 4.0, 6.0, 8.0, 10.0, 11.0, 12.5, 15.0, 25.0]
 RESIDUAL_WS_LABELS = ["0-4", "4-6", "6-8", "8-10", "10-11", "11-12.5", "12.5-15", "15-25"]
-RESIDUAL_FEATURES = ["ws_bin", "wind_speed", "air_density", "season", "turbine_id"]
-STAGE1_WEIGHT_COL = "wind_speed"
-STAGE1_WEIGHT_LOW_MS = 6.0
-STAGE1_WEIGHT_HIGH_MS = 10.0
-STAGE1_WEIGHT_IN_BAND = 2.0
-STAGE1_WEIGHT_OUT_BAND = 1.0
-
-NESO_PRESET_NONE: list[str] = []
-NESO_PRESET_SMALL: list[str] = [
-    "residual_demand_mw",
-    "embedded_wind_penetration",
-    "demand_percentile",
-]
-NESO_PRESET_FULL: list[str] = [
-    "system_demand_mw",
-    "transmission_system_demand_mw",
-    "england_wales_demand_mw",
-    "embedded_wind_generation_mw",
-    "embedded_wind_capacity_mw",
-    "embedded_solar_generation_mw",
-    "embedded_solar_capacity_mw",
-    "residual_demand_mw",
-    "embedded_wind_penetration",
-    "embedded_wind_capacity_factor",
-    "embedded_solar_capacity_factor",
-    "non_bm_storage_mw",
-    "pump_storage_pumping_mw",
-    "net_interconnector_flow_mw",
-    "demand_ramp_30m_mw",
-    "demand_ramp_1h_mw",
-    "demand_percentile",
-    "residual_demand_percentile",
-]
-# Default: no NESO in the stage 2 model. The four-step runner enables FULL for
-# Parts 1–3 so residual/outage work is not mixed with the NESO ablation.
-NESO_FEATURES: list[str] = list(NESO_PRESET_NONE)
 
 
 @dataclass
 class RuntimeSettings:
-    """Mutable flags for cap/ratio experiments and the four-step improvements."""
+    """Mutable flags for the production two-stage pipeline."""
 
     apply_stage1_cap: bool = True
     ratio_max: float = RATIO_MAX
     run_name: str = "pipeline"
-    neso_features: list[str] | None = None
     stage2_extra_features: list[str] = field(default_factory=list)
-    use_stage1_calibrator: bool = True
-    gated_correction: bool = False
-    blend_mode: str = "soft"
-    blend_threshold: float = 0.5
-    stage1_sample_weight: bool = False
 
 
 SETTINGS = RuntimeSettings()
-
-
-def active_neso_features() -> list[str]:
-    if SETTINGS.neso_features is not None:
-        return list(SETTINGS.neso_features)
-    return list(NESO_FEATURES)
 
 
 def unique_keep_order(names: list[str]) -> list[str]:
@@ -173,20 +84,6 @@ def unique_keep_order(names: list[str]) -> list[str]:
             seen.add(name)
             out.append(name)
     return out
-
-
-def validate_neso_features(columns: list[str], context: str) -> None:
-    """Fail if a configured NESO feature is missing from the table. Never drop silently."""
-    configured = active_neso_features()
-    missing = [name for name in configured if name not in columns]
-    if not missing:
-        return
-    available = [name for name in columns if name in NESO_PRESET_FULL]
-    raise RuntimeError(
-        f"{context}: configured NESO feature(s) missing from the stage 2 table: {missing}. "
-        f"Available NESO columns: {available}. "
-        f"Configured NESO_FEATURES: {configured}."
-    )
 
 
 def configure_run(*, apply_stage1_cap: bool, ratio_max: float, run_name: str) -> None:

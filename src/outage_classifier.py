@@ -37,7 +37,6 @@ from src.config import (
     RANDOM_STATE,
     RATED_KW,
     SETTINGS,
-    active_neso_features,
     require_columns,
 )
 from src.data_preprocessing import CUT_IN_MS, PREP_DIR
@@ -87,8 +86,7 @@ BASE_OUTAGE_FEATURES = [
 
 
 def outage_feature_list() -> list[str]:
-    extras = [name for name in active_neso_features() if name not in BASE_OUTAGE_FEATURES]
-    return BASE_OUTAGE_FEATURES + extras
+    return list(BASE_OUTAGE_FEATURES)
 
 
 def _power_based_labels(features: pl.DataFrame) -> pl.DataFrame:

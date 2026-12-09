@@ -1,4 +1,4 @@
-"""Persisted inference flags for calibration, outage probability, and gated correction."""
+"""Persisted inference flags for the production two-stage pipeline."""
 
 from __future__ import annotations
 
@@ -10,19 +10,10 @@ MODELS_DIR = ROOT / "models"
 INFERENCE_CONFIG_PATH = MODELS_DIR / "inference_config.json"
 
 DEFAULT_INFERENCE_CONFIG = {
-    "stage1_calibrator": False,
     "outage_prob_feature": False,
-    "gated_correction": False,
-    "blend": "soft",
     "threshold": 0.5,
-    "neso_preset": "none",
-    "neso_features": [],
     "stage2_extra_features": [],
     "run_name": "pipeline",
-    "stage1_sample_weight": False,
-    "derate_prob_feature": False,
-    "derate_threshold": 0.5,
-    "multiclass_outage_feature": False,
 }
 
 
@@ -41,6 +32,7 @@ def save_inference_config(updates: dict | None = None, **kwargs) -> dict:
         cfg.update(updates)
     if kwargs:
         cfg.update(kwargs)
+    kept = {key: cfg[key] for key in DEFAULT_INFERENCE_CONFIG}
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    INFERENCE_CONFIG_PATH.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
-    return cfg
+    INFERENCE_CONFIG_PATH.write_text(json.dumps(kept, indent=2), encoding="utf-8")
+    return kept
