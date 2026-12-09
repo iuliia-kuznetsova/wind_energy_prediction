@@ -1,0 +1,157 @@
+{
+  "restricted_production": {
+    "val_mae": 34.21,
+    "test_mae": 34.85,
+    "test_skill": 0.646,
+    "stopped_mae": 120.42,
+    "stopped_only_mae": 65.14,
+    "derated_only_mae": 596.64,
+    "normal_mae": 34.15
+  },
+  "expanded_binary_baseline": {
+    "val_mae": 37.6413,
+    "val_rmse": 70.8404,
+    "val_bias": 2.3055,
+    "val_skill": 0.6007,
+    "val_stopped_mae": 24.1387,
+    "val_stopped_only_mae": 9.5779,
+    "val_derated_mae": 458.6819,
+    "val_normal_mae": 38.1972,
+    "test_mae": 34.6821,
+    "test_rmse": 60.9974,
+    "test_bias": 3.0642,
+    "test_skill": 0.6475,
+    "s1_mae": 42.321,
+    "s1_bias": 5.5634,
+    "stopped_mae": 106.5109,
+    "stopped_only_mae": 50.9121,
+    "derated_only_mae": 585.4181,
+    "normal_mae": 34.0998
+  },
+  "expanded_multiclass": {
+    "val_mae": 37.0264,
+    "val_rmse": 67.7699,
+    "val_bias": 1.6399,
+    "val_skill": 0.6072,
+    "val_stopped_mae": 31.5637,
+    "val_stopped_only_mae": 13.5742,
+    "val_derated_mae": 568.4292,
+    "val_normal_mae": 37.4015,
+    "test_mae": 34.8397,
+    "test_rmse": 63.825,
+    "test_bias": 3.3116,
+    "test_skill": 0.6459,
+    "s1_mae": 42.321,
+    "s1_bias": 5.5634,
+    "stopped_mae": 138.4639,
+    "stopped_only_mae": 80.9242,
+    "derated_only_mae": 634.0903,
+    "normal_mae": 33.9997
+  },
+  "decision": {
+    "accepted": false,
+    "reasons": [
+      "Validation delivered MAE improved from 37.6413 to 37.0264 kW (0.61 kW).",
+      "Test delivered MAE 34.8397 is worse than 34.6821 kW.",
+      "Test worsened while validation improved; not promoted without further investigation.",
+      "Derated recall 0.5576 vs combined-classifier 0.447.",
+      "Stopped recall 0.925 vs combined-classifier 0.8837.",
+      "Derated-only test MAE 634.0903 vs production 585.4181 kW.",
+      "Stopped-only test MAE 80.9242 vs production 50.9121 kW."
+    ],
+    "val_mae": 37.0264,
+    "test_mae": 34.8397
+  },
+  "split_counts": {
+    "stage1": {
+      "train": {
+        "rows": 1671694,
+        "turbines": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "years": [
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022
+        ]
+      },
+      "val": {
+        "rows": 218426,
+        "turbines": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "years": [
+          2023
+        ]
+      },
+      "test": {
+        "rows": 31514,
+        "turbines": [
+          "2"
+        ],
+        "years": [
+          2024
+        ]
+      }
+    },
+    "stage2": {
+      "train": {
+        "rows": 2207520,
+        "turbines": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "years": [
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022
+        ]
+      },
+      "val": {
+        "rows": 315360,
+        "turbines": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "years": [
+          2023
+        ]
+      },
+      "test": {
+        "rows": 52704,
+        "turbines": [
+          "2"
+        ],
+        "years": [
+          2024
+        ]
+      }
+    }
+  }
+}

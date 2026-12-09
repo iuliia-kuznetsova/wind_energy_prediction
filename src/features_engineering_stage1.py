@@ -29,7 +29,14 @@ if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.config import RATED_WS
-from src.data_preprocessing import ENGLAND_HOLIDAYS, PREP_DIR, TRAIN_END, assign_state, fit_power_curve
+from src.data_preprocessing import (
+    DEFAULT_EXCLUDE_YEARS,
+    ENGLAND_HOLIDAYS,
+    PREP_DIR,
+    TRAIN_END,
+    assign_state,
+    fit_power_curve,
+)
 from src.logging_setup import setup_logging
 
 log = logging.getLogger("features_engineering_stage1")
@@ -37,7 +44,6 @@ log = logging.getLogger("features_engineering_stage1")
 ROOT = Path(__file__).resolve().parents[1]
 MERGED_PATH = PREP_DIR / "scada_merged.parquet"
 FEATURES_PATH = PREP_DIR / "features.parquet"
-DEFAULT_EXCLUDE_YEARS = (2016, 2017)
 
 STEP_MINUTES = 10
 STEPS_30M = 3
@@ -406,7 +412,7 @@ if __name__ == "__main__":
         type=year_list,
         default=DEFAULT_EXCLUDE_YEARS,
         metavar="YEARS",
-        help="Years left out of the state-labelling power curve. Default: 2016,2017. The rows stay in features.parquet.",
+        help="Years left out of the state-labelling power curve. Default: none. The rows stay in features.parquet.",
     )
     args = parser.parse_args()
     raise SystemExit(main(exclude_years=args.exclude_years))

@@ -30,13 +30,14 @@ from src.config import RATIO_MAX, configure_run
 from src.data_preprocessing import (
     DEFAULT_EXCLUDE_TEST,
     DEFAULT_EXCLUDE_TRAIN,
+    DEFAULT_EXCLUDE_YEARS,
     run as run_preprocessing,
     turbine_id_list,
 )
 from src.data_splitting_stage1 import run as run_split_stage1
 from src.data_splitting_stage2 import run as run_split_stage2
 from src.evaluating import run as run_evaluating
-from src.features_engineering_stage1 import DEFAULT_EXCLUDE_YEARS, run as run_features_stage1, year_list
+from src.features_engineering_stage1 import run as run_features_stage1, year_list
 from src.features_engineering_stage2 import run as run_features_stage2
 from src.logging_setup import setup_logging
 from src.mlflow_tracking import pipeline_run
@@ -72,14 +73,14 @@ def parse_args(argv: list | None = None) -> argparse.Namespace:
         type=year_list,
         default=DEFAULT_EXCLUDE_YEARS,
         metavar='YEARS',
-        help='Years left out of the state curve and out of the written splits. Default: 2016,2017.',
+        help='Years left out of the state curve and out of the written splits. Default: none (keep 2016-2022).',
     )
     parser.add_argument(
         '--exclude-train',
         type=turbine_id_list,
         default=DEFAULT_EXCLUDE_TRAIN,
         metavar='IDS',
-        help='Turbines left out of training and validation. Default: 4.',
+        help='Turbines left out of training and validation. Default: none (all six turbines).',
     )
     parser.add_argument(
         '--exclude-test',

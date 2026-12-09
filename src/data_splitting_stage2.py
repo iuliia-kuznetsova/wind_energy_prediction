@@ -28,6 +28,7 @@ from src.config import MIN_DENOM_FRAC, NESO_PRESET_FULL, RATED_KW, SETTINGS
 from src.data_preprocessing import (
     DEFAULT_EXCLUDE_TEST,
     DEFAULT_EXCLUDE_TRAIN,
+    DEFAULT_EXCLUDE_YEARS,
     PREP_DIR,
     TRAIN_END,
     VAL_END,
@@ -38,8 +39,6 @@ from src.features_engineering_stage2 import FEATURES_STAGE2_PATH, STAGE2_COLUMNS
 from src.logging_setup import setup_logging
 
 log = logging.getLogger("data_splitting_stage2")
-
-DEFAULT_EXCLUDE_YEARS = (2016, 2017)
 
 
 def stage2_frame(df: pl.DataFrame) -> pl.DataFrame:

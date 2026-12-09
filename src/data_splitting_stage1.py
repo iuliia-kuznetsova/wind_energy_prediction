@@ -32,6 +32,7 @@ if str(Path(__file__).resolve().parents[1]) not in sys.path:
 from src.data_preprocessing import (
     DEFAULT_EXCLUDE_TEST,
     DEFAULT_EXCLUDE_TRAIN,
+    DEFAULT_EXCLUDE_YEARS,
     PREP_DIR,
     TRAIN_END,
     VAL_END,
@@ -46,8 +47,6 @@ from src.features_engineering_stage1 import (
 from src.logging_setup import setup_logging
 
 log = logging.getLogger("data_splitting_stage1")
-
-DEFAULT_EXCLUDE_YEARS = (2016, 2017)
 
 
 def stage1_frame(df: pl.DataFrame) -> pl.DataFrame:

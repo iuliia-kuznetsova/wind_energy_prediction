@@ -1,0 +1,17 @@
+{
+  "stage1_calibrator": false,
+  "outage_prob_feature": true,
+  "gated_correction": false,
+  "blend": "soft",
+  "threshold": 0.8,
+  "neso_preset": "none",
+  "neso_features": [],
+  "stage2_extra_features": [
+    "p_stopped_or_derated_next"
+  ],
+  "run_name": "expanded_binary_baseline",
+  "stage1_sample_weight": false,
+  "derate_prob_feature": false,
+  "derate_threshold": 0.5,
+  "multiclass_outage_feature": false
+}

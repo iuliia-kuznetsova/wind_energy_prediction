@@ -87,7 +87,8 @@ ROLL_MIN_SAMPLES = 18
 GAS_CONSTANT = 287.058
 LEAKAGE_CORR = 0.99
 # Default row filters for the written files. Training exclusions also apply to validation.
-DEFAULT_EXCLUDE_TRAIN = (4,)
+DEFAULT_EXCLUDE_YEARS = ()
+DEFAULT_EXCLUDE_TRAIN = ()
 DEFAULT_EXCLUDE_TEST = (1, 3, 4, 5, 6)
 KELMARSH_TURBINES = frozenset(range(1, 7))
 

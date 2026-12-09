@@ -1,0 +1,124 @@
+{
+  "algorithm": "catboost.CatBoostRegressor",
+  "params": {
+    "loss_function": "RMSE",
+    "iterations": 2000,
+    "learning_rate": 0.03,
+    "depth": 5,
+    "l2_leaf_reg": 3.0,
+    "random_seed": 42,
+    "grow_policy": "SymmetricTree",
+    "od_type": "Iter",
+    "od_wait": 100,
+    "allow_writing_files": false
+  },
+  "random_state": 42,
+  "training_rows": 961200,
+  "validation_rows": 181807,
+  "best_iteration": 1972,
+  "tree_count": 1973,
+  "final_fit_seconds": 292.2,
+  "oof_fit_seconds": 1954.0,
+  "out_of_fold": "five chronological timestamp folds",
+  "out_of_fold_folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "fold_bounds": [
+    {
+      "fold": 0,
+      "held_out_rows": 195825,
+      "start": "2018-01-01 00:00:00+00:00",
+      "end": "2018-12-30 18:00:00+00:00",
+      "best_iteration": 844,
+      "tree_count": 845
+    },
+    {
+      "fold": 1,
+      "held_out_rows": 216208,
+      "start": "2018-12-30 18:10:00+00:00",
+      "end": "2019-12-18 03:40:00+00:00",
+      "best_iteration": 1997,
+      "tree_count": 1998
+    },
+    {
+      "fold": 2,
+      "held_out_rows": 197098,
+      "start": "2019-12-18 03:50:00+00:00",
+      "end": "2020-12-05 05:20:00+00:00",
+      "best_iteration": 1998,
+      "tree_count": 1999
+    },
+    {
+      "fold": 3,
+      "held_out_rows": 162421,
+      "start": "2020-12-05 05:30:00+00:00",
+      "end": "2021-12-10 02:20:00+00:00",
+      "best_iteration": 1983,
+      "tree_count": 1984
+    },
+    {
+      "fold": 4,
+      "held_out_rows": 189648,
+      "start": "2021-12-10 02:30:00+00:00",
+      "end": "2022-12-31 23:50:00+00:00",
+      "best_iteration": 1984,
+      "tree_count": 1985
+    }
+  ],
+  "monotone_constraints": {
+    "ws_capped": 1
+  },
+  "ws_capped_index": 7,
+  "stage1_cap_kw": 2150.0,
+  "tech_max_kw": 2150.0,
+  "model_features": [
+    "turbine_id",
+    "month_sin",
+    "month_cos",
+    "week",
+    "day_of_year_sin",
+    "day_of_year_cos",
+    "wind_speed",
+    "ws_capped",
+    "wind_direction_sin",
+    "wind_direction_cos",
+    "air_temperature",
+    "air_temperature_lag144",
+    "air_pressure",
+    "air_density",
+    "air_turbulence",
+    "wind_gust",
+    "ws_week_clim",
+    "ws_lag1",
+    "ws_lag2",
+    "ws_lag3",
+    "ws_lag6",
+    "ws_lag144",
+    "wd_changed_1d",
+    "ws_vol_30m",
+    "ws_mean_1h",
+    "ws_trend_1h",
+    "ws_ramp_3h",
+    "ws_mean_6h",
+    "ws_mean_24h"
+  ],
+  "cat_features": [
+    "turbine_id"
+  ],
+  "excluded_from_model": [
+    "rotor_speed",
+    "pitch_angle",
+    "nacelle_direction_sin",
+    "nacelle_direction_cos",
+    "yaw_error"
+  ],
+  "predictions": "data/prep/power_available.parquet",
+  "predictions_raw": "data/prep/power_available_raw.parquet",
+  "model": "models/stage1_model.joblib",
+  "model_cbm": "models/stage1_model.cbm",
+  "note": "power_actual is not clipped. Only predictions are capped when the stage 1 cap is on."
+}
