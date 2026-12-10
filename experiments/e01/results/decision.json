@@ -1,0 +1,14 @@
+{
+  "child": "e01",
+  "parent": null,
+  "status": "BASELINE",
+  "note": "No parent comparison. Winner is preset C (lowest expanded-validation delivered MAE among A-D; C and D tied, C wins by preset letter). apply_stage1_cap=false, ratio_max=1.25.",
+  "winner": "C",
+  "val_mae": 37.2744,
+  "test_mae": 36.7167,
+  "vs_ladder_reference_kw": {
+    "val": -0.2541,
+    "test": 2.0519
+  },
+  "acceptance_rule": "Best val MAE among A-D. Test is reporting only."
+}

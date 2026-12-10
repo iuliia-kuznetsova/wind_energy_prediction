@@ -1,0 +1,13 @@
+{
+  "child": "e06",
+  "parent": "e05",
+  "val_mae_child": 38.1007,
+  "val_mae_parent": 38.1007,
+  "test_mae_child": 35.0242,
+  "test_mae_parent": 35.0242,
+  "val_improve_kw": 0.0,
+  "test_delta_kw": 0.0,
+  "status": "BASELINE",
+  "note": "Reproducibility check passed: val and test delivered MAE match e05 exactly (delta 0.0000 kW, tolerance 0.01 kW). The 0.15 kW tool label is not a stop for this freeze step.",
+  "acceptance_rule": "e06 is a from-scratch rerun of e05. A gap larger than 0.01 kW is a reproducibility failure. Decision is BASELINE."
+}

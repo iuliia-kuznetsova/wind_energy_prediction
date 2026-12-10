@@ -1,0 +1,22 @@
+{
+  "val": {
+    "n_weeks": 53,
+    "mean_diff_child_minus_parent": -0.0,
+    "ci95": [
+      -0.0,
+      0.0
+    ],
+    "n_boot": 1000,
+    "seed": 42
+  },
+  "test": {
+    "n_weeks": 53,
+    "mean_diff_child_minus_parent": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "n_boot": 1000,
+    "seed": 42
+  }
+}

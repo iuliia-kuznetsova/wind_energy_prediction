@@ -1,6 +1,6 @@
 # Expanded-split experiment rerun — plan
 
-**Status: Phase 1 complete, Phase 2 starting at e01** on branch `rerun/expanded-ladder` (from `cleanup/final-solution`). Tag `pre-cleanup` is the original-split archive snapshot; tag `phase1-done` is the Phase 1 template/tools state. Nothing is pushed, merged, or tagged without approval.
+**Status: Phase 2 — e07 ACCEPTED (val 37.5285 / test 34.6648); next e08** on branch `rerun/expanded-ladder` (from `cleanup/final-solution`). Tag `pre-cleanup` is the original-split archive snapshot; tag `phase1-done` is the Phase 1 template/tools state. Nothing is pushed, merged, or tagged without approval.
 
 **References (expanded split, template production config).**
 
@@ -114,6 +114,17 @@ Results under `experiments/e01/results/<preset>/`. Archive copy first: `experime
 
 **Acceptance.** Best val MAE among A–D. No parent comparison. Recommended production setting in the write-up was D; on the expanded split the winner may differ.
 
+**Results (expanded split, recorded).** LightGBM 4.7.0; `n_jobs=8`; CPU Intel Core Ultra 7 155H (16 cores / 22 threads). First attempt failed because LightGBM 4.7 rejects string `turbine_id`; categoricals are now pandas `Categorical` in `modelling_s1.py` (copied from `_template` to every experiment). A=B and C=D on this data (stage-1 cap at 2150 kW does not change delivered MAE). Winner **C** by the recorded rule (lowest val MAE, then preset letter). `winning_preset.json` is in place for e01b.
+
+| Preset | Cap | Ratio | Val MAE | Test MAE | Val skill | Test skill |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| A | off | 1.00 | 40.1583 | 37.5541 | 0.5740 | 0.6183 |
+| B | on | 1.00 | 40.1583 | 37.5541 | 0.5740 | 0.6183 |
+| **C** | off | 1.25 | **37.2744** | 36.7167 | 0.6046 | 0.6269 |
+| D | on | 1.25 | 37.2744 | 36.7167 | 0.6046 | 0.6269 |
+
+Winner C vs ladder reference (34.6648 / 37.5285): val **−0.2541** kW (better), test **+2.0519** kW (worse). Status **BASELINE** (no parent). files_read: 17 paths, all under `experiments/e01/`. MLflow: 10 runs in `experiments/e01/mlflow_artifacts/mlflow.db`. Logs in `experiments/e01/logs/`.
+
 ### e01b — Winning e01 preset, no monotone
 
 | | |
@@ -126,6 +137,15 @@ Results under `experiments/e01/results/<preset>/`. Archive copy first: `experime
 Same LightGBM hyperparameters as e01. Cap/ratio are **not** set by hand: `main_e01b.py` reads `experiments/e01/results/winning_preset.json` (lowest expanded-validation delivered MAE among A–D) and calls `apply_preset`. `monotone_constraints` off.
 
 **Acceptance.** Compared with e01 and reported. Chain continues to e02 from e01b regardless.
+
+**Results.** Inherited preset **C** (`apply_stage1_cap=false`, `ratio_max=1.25`). Monotone off.
+
+| | Val MAE | Test MAE | Val skill | Test skill |
+| --- | ---: | ---: | ---: | ---: |
+| e01 C (parent) | 37.2744 | 36.7167 | 0.6046 | 0.6269 |
+| **e01b** | **37.0970** | **36.6399** | 0.6065 | 0.6276 |
+
+Val improved **0.1774 kW** (≥ 0.15). Test **−0.0768 kW** (better). Weekly-block bootstrap val mean diff −0.1766 kW (95% CI [−0.2436, −0.1188]). Status **ACCEPTED**. Chain continues to e02 from e01b.
 
 ### e02 (old E02) — CatBoost RMSE / RMSE, no monotone
 
@@ -148,6 +168,15 @@ No `monotone_constraints`. There is **no archived no-monotone CatBoost run**; th
 
 **Acceptance.** Compared with e01b and reported. Chain continues to e03 from e02 regardless.
 
+**Results.** Inherited preset **C**. CatBoost RMSE depth 6 both stages, monotone off.
+
+| | Val MAE | Test MAE | Val skill | Test skill |
+| --- | ---: | ---: | ---: | ---: |
+| e01b (parent) | 37.0970 | 36.6399 | 0.6065 | 0.6276 |
+| **e02** | **36.6723** | **35.0070** | 0.6110 | 0.6442 |
+
+Val improved **0.4247 kW**. Test **−1.6329 kW**. Weekly-block bootstrap val mean diff −0.4075 kW (95% CI [−0.7535, +0.0428], crosses zero). Status **ACCEPTED** on the 0.15 kW MAE rule. Chain continues to e03 from e02.
+
 ### e03 (old E03) — Same as e02, monotone `ws_capped`
 
 | | |
@@ -161,6 +190,15 @@ Same CatBoost RMSE depth-6 params as e02 plus monotone. This is the configuratio
 
 **Acceptance.** Compared with e02 and reported. Chain continues to e04 from e03 regardless.
 
+**Results.** Inherited preset **C**. Same CatBoost RMSE depth 6 as e02, plus monotone on `ws_capped`.
+
+| | Val MAE | Test MAE | Val skill | Test skill |
+| --- | ---: | ---: | ---: | ---: |
+| e02 (parent) | 36.6723 | 35.0070 | 0.6110 | 0.6442 |
+| **e03** | **37.2380** | **35.2090** | 0.6050 | 0.6422 |
+
+Val **+0.5657 kW** (worse). Test **+0.2020 kW** (worse). Weekly-block bootstrap val mean diff +0.5300 kW (95% CI [0.3479, 0.6812]). Status **REJECTED**. Chain still continues to e04 with parent **e03**.
+
 ### e04 (old E04) — Stage 1 Quantile, monotone; stage 2 CatBoost RMSE
 
 | | |
@@ -173,6 +211,8 @@ Same CatBoost RMSE depth-6 params as e02 plus monotone. This is the configuratio
 Stage 2 stays RMSE depth 6 (Q2). Collapse check: stage 1 prediction range must reach ≥ 1900 kW at the highest wind speeds, and stage 1 MAE on normal rows must be no worse than 1.5× the predecessor. Otherwise `REJECTED_COLLAPSED`. Fold abort already in production code: held-out max < 1000 kW raises.
 
 **Acceptance.** Collapse check first; then compared with e03 and reported. Chain continues to e05 from e04 regardless.
+
+**Results.** Inherited preset **C**. Stage 1 Quantile:alpha=0.5 depth 6 with monotone on `ws_capped`. Fold 0 held-out max **408.5 kW** (best_iteration=452). Abort threshold is 1000 kW, so OOF and stage 2 were not run. Same collapse as original-split E04 (~410 kW). Status **REJECTED_COLLAPSED**. No delivered MAE. Chain still continues to e05 with parent **e04**.
 
 ### e05 (old E05) — RMSE depth 5 monotone stage 1; Quantile depth 6 stage 2
 
@@ -203,6 +243,15 @@ No NESO (Q1 A). Original E05 also had 18 NESO columns; that is deferred to e09.
 
 **Acceptance.** Compared with e04 and reported. Chain continues to e06 from **e05** regardless (e06 freezes this defined config).
 
+**Results.** Inherited preset **C**. Stage 1 RMSE depth 5 monotone; stage 2 Quantile:alpha=0.5 depth 6. Fold held-out maxima 2005.9, 2056.2, 2060.6, 2051.0, 2064.3 kW (no collapse). First attempt on 2026-12-10 died during fold 1 when Windows Update rebooted the machine; this is the from-scratch rerun.
+
+| | Val MAE | Test MAE | Val skill | Test skill |
+| --- | ---: | ---: | ---: | ---: |
+| e04 (parent) | — | — | — | — |
+| **e05** | **38.1007** | **35.0242** | 0.5958 | 0.6441 |
+
+e04 has no delivered MAE (`REJECTED_COLLAPSED`), so there is no MAE comparison. Status **REPORTED**. Chain continues to e06, which freezes this config.
+
 ### e06 (old E06) — Freeze the current parent
 
 | | |
@@ -217,6 +266,15 @@ One from-scratch rerun of the **e05** config. It must reproduce e05 val/test del
 **Feature set.** No NESO, 42 stage-2 features, no classifier (Q1 A). Parent switching starts here: e07’s parent is e06.
 
 **Acceptance.** N/A (baseline). Decision recorded as `BASELINE`. From this step on, ACCEPTED experiments become the parent.
+
+**Results.** From-scratch rerun of e05. `APPLY_STAGE1_CAP` was corrected to false before the run so the freeze matches preset C (the generated config still had the template cap on). Val and test delivered MAE match e05 exactly.
+
+| | Val MAE | Test MAE | Val skill | Test skill |
+| --- | ---: | ---: | ---: | ---: |
+| e05 | 38.1007 | 35.0242 | 0.5958 | 0.6441 |
+| **e06** | **38.1007** | **35.0242** | 0.5958 | 0.6441 |
+
+Delta **0.0000 kW** on both splits (tolerance 0.01 kW). Status **BASELINE**. Parent for e07 is e06.
 
 ### e07 (old E07) — Binary stop/derate classifier
 
@@ -240,6 +298,15 @@ grow_policy=SymmetricTree, od_type=Iter, od_wait=100
 - Train-set probabilities: **5 chronological OOF folds** (Q4 B). Val/test use the full-training classifier.
 
 **Acceptance.** Rule 2 vs e06 (≥ 0.15 kW val MAE).
+
+**Results.** Classifier threshold re-selected on expanded validation: **0.80** (val PR-AUC 0.9003, F1 0.7722). `APPLY_STAGE1_CAP=false` so the only change from e06 is the classifier.
+
+| | Val MAE | Test MAE | Val skill | Test skill |
+| --- | ---: | ---: | ---: | ---: |
+| e06 (parent) | 38.1007 | 35.0242 | 0.5958 | 0.6441 |
+| **e07** | **37.5285** | **34.6648** | 0.6019 | 0.6477 |
+
+Val improved **0.5722 kW**. Test **−0.3594 kW** (better). Status **ACCEPTED**. These delivered numbers match the ladder reference. Parent for e08 is e07.
 
 ### e08 (old E08) — Stage 1 residual calibration
 

@@ -4,7 +4,7 @@
 | --- | --- |
 | Parent | none |
 | How to run | `python experiments/e01/src/main_e01.py` |
-| Status | not recorded |
+| Status | BASELINE — winner **C** (val 37.2744, test 36.7167) |
 
 **Allowed differences** vs `experiments/_template/`: `config_e01.py`.
 

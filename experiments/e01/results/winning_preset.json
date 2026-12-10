@@ -1,0 +1,36 @@
+{
+  "rule": "lowest expanded-validation delivered MAE among A\u2013D; test is reporting only",
+  "winner": "C",
+  "scores": [
+    {
+      "preset": "A",
+      "val_delivered_mae": 40.1583,
+      "test_delivered_mae": 37.5541,
+      "apply_stage1_cap": false,
+      "ratio_max": 1.0
+    },
+    {
+      "preset": "B",
+      "val_delivered_mae": 40.1583,
+      "test_delivered_mae": 37.5541,
+      "apply_stage1_cap": true,
+      "ratio_max": 1.0
+    },
+    {
+      "preset": "C",
+      "val_delivered_mae": 37.2744,
+      "test_delivered_mae": 36.7167,
+      "apply_stage1_cap": false,
+      "ratio_max": 1.25
+    },
+    {
+      "preset": "D",
+      "val_delivered_mae": 37.2744,
+      "test_delivered_mae": 36.7167,
+      "apply_stage1_cap": true,
+      "ratio_max": 1.25
+    }
+  ],
+  "apply_stage1_cap": false,
+  "ratio_max": 1.25
+}

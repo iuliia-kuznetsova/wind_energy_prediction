@@ -1,0 +1,12 @@
+{
+  "child": "e04",
+  "parent": "e03",
+  "status": "REJECTED_COLLAPSED",
+  "note": "Stage 1 fold 0 Quantile:alpha=0.5 monotone collapsed: held-out max=408.5 kW (abort is max < 1000 kW). OOF and stage 2 were not run. Matches the original-split E04 collapse (~410 kW).",
+  "fold_0_held_out_max_kw": 408.5,
+  "collapse_abort_kw": 1000.0,
+  "best_iteration": 452,
+  "val_mae_child": null,
+  "test_mae_child": null,
+  "acceptance_rule": "Collapse check first: stage 1 held-out max must be >= 1000 kW. Otherwise REJECTED_COLLAPSED. Chain continues to e05 from e04 regardless."
+}

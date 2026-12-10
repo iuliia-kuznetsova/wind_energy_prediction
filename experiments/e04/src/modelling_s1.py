@@ -123,6 +123,25 @@ def stage1_sample_weights(frame: pl.DataFrame) -> np.ndarray:
     return weights
 
 
+def _lightgbm_frame(
+    pdf: pd.DataFrame,
+    cats: list[str],
+    categories: dict[str, list] | None = None,
+) -> tuple[pd.DataFrame, dict[str, list]]:
+    """LightGBM 4.x rejects string dtypes; categoricals must be pandas category."""
+    out = pdf.copy()
+    stored: dict[str, list] = {}
+    for col in cats:
+        values = out[col].astype(str)
+        if categories and col in categories:
+            levels = categories[col]
+        else:
+            levels = sorted(values.unique().tolist())
+        out[col] = pd.Categorical(values, categories=levels)
+        stored[col] = levels
+    return out, stored
+
+
 def fit_regressor(
     frame: pl.DataFrame,
     features: list[str],
@@ -151,20 +170,35 @@ def fit_regressor(
             lgb_params["monotone_constraints"] = mono
         log.info("LightGBM params=%s  monotone=%s", lgb_params, mono)
         model = lgb.LGBMRegressor(**lgb_params)
-        fit_kw = {"categorical_feature": cats or "auto"}
-        if sample_weight is not None:
-            fit_kw["sample_weight"] = sample_weight
+        eval_pdf = None
+        eval_y = None
         if eval_frame is not None:
             labelled_eval = eval_frame.filter(pl.col(target).is_not_null())
             if labelled_eval.height == 0:
                 raise RuntimeError("Evaluation frame has no labelled rows for early stopping")
-            fit_kw["eval_set"] = [
-                (model_matrix(labelled_eval, features), labelled_eval.get_column(target).to_numpy())
-            ]
+            eval_pdf = model_matrix(labelled_eval, features)
+            eval_y = labelled_eval.get_column(target).to_numpy()
+        shared_cats: dict[str, list] = {}
+        if cats:
+            for col in cats:
+                values = set(pdf[col].astype(str).tolist())
+                if eval_pdf is not None:
+                    values.update(eval_pdf[col].astype(str).tolist())
+                shared_cats[col] = sorted(values)
+            pdf, _ = _lightgbm_frame(pdf, cats, shared_cats)
+            if eval_pdf is not None:
+                eval_pdf, _ = _lightgbm_frame(eval_pdf, cats, shared_cats)
+        fit_kw = {"categorical_feature": cats or "auto"}
+        if sample_weight is not None:
+            fit_kw["sample_weight"] = sample_weight
+        if eval_pdf is not None:
+            fit_kw["eval_X"] = eval_pdf
+            fit_kw["eval_y"] = eval_y
         model.fit(pdf, y, **fit_kw)
         elapsed = time.perf_counter() - started
         log.info("LightGBM fit finished in %.1fs  train_rows=%s", elapsed, f"{trainable.height:,}")
         model._kelmarsh_fit_seconds = elapsed  # noqa: SLF001
+        model._kelmarsh_lgb_categories = shared_cats  # noqa: SLF001
         return model
 
     params = with_threads(dict(params or CATBOOST_PARAMS_STAGE1))
@@ -216,7 +250,11 @@ def predict_values(
     features: list[str],
     upper: float | None,
 ) -> np.ndarray:
-    predicted = np.asarray(model.predict(model_matrix(frame, features)), dtype=float)
+    pdf = model_matrix(frame, features)
+    cats_map = getattr(model, "_kelmarsh_lgb_categories", None)
+    if cats_map:
+        pdf, _ = _lightgbm_frame(pdf, list(cats_map), cats_map)
+    predicted = np.asarray(model.predict(pdf), dtype=float)
     predicted = np.maximum(predicted, 0.0)
     if upper is not None:
         predicted = np.minimum(predicted, upper)

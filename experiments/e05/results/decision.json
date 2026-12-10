@@ -1,0 +1,12 @@
+{
+  "child": "e05",
+  "parent": "e04",
+  "status": "REPORTED",
+  "note": "e04 is REJECTED_COLLAPSED and has no delivered MAE, so there is no MAE comparison. Stage 1 did not collapse (fold held-out maxima 2005.9 to 2064.3 kW). Val delivered MAE 38.1007, test 35.0242. Chain continues to e06, which freezes this config.",
+  "val_mae_child": 38.1007,
+  "test_mae_child": 35.0242,
+  "val_mae_parent": null,
+  "test_mae_parent": null,
+  "fold_held_out_max_kw": [2005.9, 2056.2, 2060.6, 2051.0, 2064.3],
+  "acceptance_rule": "Compared with e04 and reported. Chain continues to e06 from e05 regardless."
+}

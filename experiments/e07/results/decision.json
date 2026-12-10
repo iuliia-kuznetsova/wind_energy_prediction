@@ -1,0 +1,13 @@
+{
+  "child": "e07",
+  "parent": "e06",
+  "val_mae_child": 37.5285,
+  "val_mae_parent": 38.1007,
+  "test_mae_child": 34.6648,
+  "test_mae_parent": 35.0242,
+  "val_improve_kw": 0.5722,
+  "test_delta_kw": -0.3594,
+  "status": "ACCEPTED",
+  "note": "val MAE improved by 0.5722 kW",
+  "acceptance_rule": "ACCEPTED iff val delivered MAE improves by >= 0.15 kW. No 0.3 kW clause. Test is reporting only except INCONSISTENT."
+}
