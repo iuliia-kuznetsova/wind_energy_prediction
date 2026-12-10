@@ -273,6 +273,13 @@ def _split_report(stage1: pl.DataFrame, forecast: pl.DataFrame, states: pl.DataF
         "stage1_power": _pair(stage1, "power_actual", "power_pred"),
         "stage1_high_wind": high_wind,
         "stage1_by_ws_bin": _stage1_by_ws_bin(stage1),
+        "stage1_normal_production": _pair(
+            stage1.with_columns(pl.col("turbine_id").cast(pl.Utf8))
+            .join(states.with_columns(pl.col("turbine_id").cast(pl.Utf8)), on=["timestamp", "turbine_id"], how="left")
+            .filter(~pl.col("state").is_in(["stopped", "derated"])),
+            "power_actual",
+            "power_pred",
+        ),
         "stage2_availability_correction": stage2_correction,
         "stage2_availability_factor": stage2_factor,
         "correction_share_gt_1": {
@@ -290,6 +297,11 @@ def _split_report(stage1: pl.DataFrame, forecast: pl.DataFrame, states: pl.DataF
             else None
         ),
         "delivered_power": delivered,
+        "delivered_excluding_turbine_4": _pair(
+            labelled.filter(pl.col("turbine_id").cast(pl.Utf8) != "4"),
+            "power_actual",
+            "power_pred",
+        ),
         "frac_actual_above_available": {
             "rows": labelled.height,
             "count": above.height,

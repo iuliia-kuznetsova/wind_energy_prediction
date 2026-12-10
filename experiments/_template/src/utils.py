@@ -24,6 +24,7 @@ from src.paths import (
     MODELS_DIR,
     PREP_DIR,
     RAW_DIR,
+    REPO_ROOT,
     RESULTS_DIR,
 )
 
@@ -137,11 +138,17 @@ def _is_relative_to(path: Path, parent: Path) -> bool:
         return False
 
 
+def _is_archive_path(path: Path) -> bool:
+    return _is_relative_to(path, REPO_ROOT / "archive") or "archive" in path.parts
+
+
 def _check_read(source) -> None:
     if RUN_STARTED_AT is None:
         return
     path = Path(str(source)).resolve()
     FILES_READ.append(str(path))
+    if _is_archive_path(path):
+        raise RuntimeError(f"from-scratch guard: refusing archive path {path}")
     if _is_relative_to(path, RAW_DIR):
         return
     if _is_relative_to(path, PREP_DIR):
@@ -193,6 +200,9 @@ def write_files_read() -> Path:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     path = RESULTS_DIR / "files_read.txt"
     unique = list(dict.fromkeys(FILES_READ))
+    archived = [item for item in unique if _is_archive_path(Path(item))]
+    if archived:
+        raise RuntimeError(f"from-scratch guard: files_read.txt contains archive paths: {archived}")
     path.write_text("\n".join(unique) + ("\n" if unique else ""), encoding="utf-8")
     return path
 
@@ -360,3 +370,89 @@ def write_train_config(extra: dict | None = None) -> Path:
     path = RESULTS_DIR / "train_config.json"
     path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
     return path
+
+
+def _dir_bytes(path: Path) -> int:
+    if path.is_file():
+        return path.stat().st_size
+    return sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
+
+
+def _parquet_rows(path: Path) -> int | None:
+    if path.is_file() and path.suffix.lower() == ".parquet":
+        return int(pl.scan_parquet(path).select(pl.len()).collect().item())
+    if not path.is_dir():
+        return None
+    total = 0
+    found = False
+    for item in path.rglob("*.parquet"):
+        total += int(pl.scan_parquet(item).select(pl.len()).collect().item())
+        found = True
+    return total if found else None
+
+
+def _mlflow_finished() -> bool:
+    database = MLFLOW_DIR / "mlflow.db"
+    if not database.exists():
+        return False
+    import sqlite3
+
+    with sqlite3.connect(database) as connection:
+        row = connection.execute("SELECT status FROM runs ORDER BY start_time DESC LIMIT 1").fetchone()
+    return bool(row and row[0] == "FINISHED")
+
+
+def cleanup_run(*, collapsed: bool = False, keep_prepared: bool = False) -> dict:
+    """Delete regenerable prepared data after the run record is on disk. Never touches metrics or models."""
+    from src.config import CLEANUP_PREPARED, EXPERIMENT_ID, PARENT
+
+    if keep_prepared or not CLEANUP_PREPARED:
+        log.info("cleanup skipped")
+        return {"skipped": True, "reason": "keep prepared"}
+    decision_path = RESULTS_DIR / "decision.json"
+    metrics_path = RESULTS_DIR / "metrics.json"
+    files_path = RESULTS_DIR / "files_read.txt"
+    if collapsed:
+        ready = decision_path.exists()
+    elif PARENT is None:
+        ready = metrics_path.exists() and files_path.exists() and _mlflow_finished()
+    else:
+        ready = (
+            decision_path.exists()
+            and metrics_path.exists()
+            and files_path.exists()
+            and _mlflow_finished()
+        )
+    if not ready:
+        log.info("cleanup skipped: required outputs are missing")
+        return {"skipped": True, "reason": "required outputs missing"}
+    targets = [PREP_DIR, RESULTS_DIR / "_previous"]
+    targets.extend(path for path in EXP_ROOT.rglob("__pycache__") if path.is_dir())
+    entries = []
+    freed = 0
+    for target in targets:
+        if not target.exists():
+            continue
+        size = _dir_bytes(target)
+        entries.append(
+            {
+                "path": str(target.relative_to(EXP_ROOT)).replace("\\", "/"),
+                "bytes": size,
+                "parquet_rows": _parquet_rows(target),
+            }
+        )
+        freed += size
+    manifest = {"experiment": EXPERIMENT_ID, "entries": entries, "bytes_freed": freed}
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    (RESULTS_DIR / "cleanup_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    for target in targets:
+        if target.exists():
+            shutil.rmtree(target)
+    summary = RESULTS_DIR / "run_summary.md"
+    line = f"Cleanup freed {freed} bytes.\n"
+    if summary.exists():
+        summary.write_text(summary.read_text(encoding="utf-8") + line, encoding="utf-8")
+    else:
+        summary.write_text(f"# {EXPERIMENT_ID}\n\n{line}", encoding="utf-8")
+    log.info("cleanup freed %s bytes", freed)
+    return manifest

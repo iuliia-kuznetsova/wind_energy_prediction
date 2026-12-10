@@ -40,13 +40,14 @@ from src.evaluation import run as run_evaluating  # noqa: E402
 from src.features_engineering_s1 import run as run_features_stage1  # noqa: E402
 from src.features_engineering_s2 import run as run_features_stage2  # noqa: E402
 from src.logging_setup import setup_logging  # noqa: E402
-from src.mlflow_tracking import pipeline_run  # noqa: E402
-from src.modelling_s1 import publish_power_available  # noqa: E402
+from src.mlflow_tracking import TRACKING_DB, pipeline_run  # noqa: E402
+from src.modelling_s1 import CollapseError, publish_power_available  # noqa: E402
 from src.modelling_s1 import run as run_model_stage1  # noqa: E402
 from src.modelling_s2 import run as run_model_stage2  # noqa: E402
 from src.prediction import run as run_prediction  # noqa: E402
 from src.utils import (  # noqa: E402
     archive_previous_run,
+    cleanup_run,
     install_read_guard,
     library_versions,
     prepare_run_dirs,
@@ -80,6 +81,8 @@ def parse_args(argv: list | None = None) -> argparse.Namespace:
     parser.add_argument("--skip-model-stage2", action="store_true")
     parser.add_argument("--skip-prediction", action="store_true")
     parser.add_argument("--skip-evaluating", action="store_true")
+    parser.add_argument("--keep-prepared", action="store_true", help="Keep results/prepared after a successful run")
+    parser.add_argument("--cleanup-only", action="store_true", help="Delete prepared data after decision.json exists")
     return parser.parse_args() if argv is None else parser.parse_args(argv)
 
 
@@ -343,8 +346,24 @@ def run_full_pipeline(args: argparse.Namespace) -> None:
         record_cap_ratio_winner()
 
 
+def _write_collapsed_decision(exc: CollapseError) -> None:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "experiment": EXPERIMENT_ID,
+        "parent": PARENT,
+        "status": "REJECTED_COLLAPSED",
+        "reason": str(exc),
+    }
+    (RESULTS_DIR / "decision.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
 def main(argv: list | None = None) -> None:
     args = parse_args(argv)
+    if args.preset and not CAP_RATIO_SWEEP:
+        raise SystemExit("--preset is only valid when CAP_RATIO_SWEEP is True")
+    if args.cleanup_only:
+        cleanup_run(keep_prepared=args.keep_prepared)
+        return
     seed_everything(args.seed)
     SETTINGS.smoke_test = bool(args.smoke)
     if args.legacy_match:
@@ -360,6 +379,9 @@ def main(argv: list | None = None) -> None:
     install_read_guard()
     if INHERIT_E01_WINNER:
         apply_e01_winner()
+    tracking_uri = "sqlite:///" + TRACKING_DB.resolve().as_posix()
+    print(f"MLflow tracking URI: {tracking_uri}", flush=True)
+    log.info("MLflow tracking URI: %s", tracking_uri)
     log.info("experiment=%s parent=%s seed=%s", EXPERIMENT_ID, PARENT, args.seed)
     log.info("library versions: %s", library_versions())
     log.info(
@@ -369,8 +391,15 @@ def main(argv: list | None = None) -> None:
         SETTINGS.smoke_test,
         args.legacy_match,
     )
-    run_full_pipeline(args)
+    try:
+        run_full_pipeline(args)
+    except CollapseError as exc:
+        _write_collapsed_decision(exc)
+        write_files_read()
+        cleanup_run(collapsed=True, keep_prepared=args.keep_prepared)
+        raise SystemExit(str(exc)) from exc
     write_files_read()
+    cleanup_run(keep_prepared=args.keep_prepared)
     log.info("pipeline completed")
 
 

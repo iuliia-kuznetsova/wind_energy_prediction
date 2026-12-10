@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import re
 import sys
 from pathlib import Path
 
@@ -60,6 +61,15 @@ def check_one(exp_id: str) -> list[str]:
             continue
         diff = "".join(difflib.unified_diff(left, right, fromfile=f"_template/{key}", tofile=f"{exp_id}/{dest_name}"))
         problems.append(f"{exp_id}: unexpected diff in {dest_name}\n{diff}")
+    archive_pattern = re.compile(r"""['\"]archive[/\\]""")
+    for path in sorted(src_dir.glob("*.py")):
+        if archive_pattern.search(path.read_text(encoding="utf-8")):
+            problems.append(f"{exp_id}: {path.name} contains an archive path")
+    files_read = ROOT / "experiments" / exp_id / "results" / "files_read.txt"
+    if files_read.exists():
+        for line in files_read.read_text(encoding="utf-8").splitlines():
+            if re.search(r"[/\\]archive[/\\]", line):
+                problems.append(f"{exp_id}: files_read.txt contains an archive path: {line}")
     return problems
 
 

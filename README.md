@@ -63,7 +63,7 @@ Metric to evaluate quality of the model is MAE (mean absolute error) - the avera
 - We always work inside the virtual environment.
 Thus always activate the virtual environment `.venv_wind_energy/`, if you write jupiter notebook select `.venv_wind_energy/` as a kernel (**Select Kernel → Python Environments → .venv_wind_energy**)
 
-Verified cleanup environment (`.venv_cleanup/`, Python **3.11.9**): catboost **1.2.10**, polars **2.2.0**, pandas **3.1.1**, numpy **2.4.6**, scikit-learn **1.9.1**, shap **0.51.0**, python-json-logger **4.2.0**.
+Training environment (`.venv_wind_energy/`, Python **3.11.9**): catboost **1.2.10**, lightgbm **4.7.0**, mlflow **3.18.0**, polars **2.2.0**, pandas **3.1.1**, numpy **2.4.6**, scikit-learn **1.9.1**, shap **0.51.0**, python-json-logger **4.2.0**.
 - We record exact library versions in `requirements.txt`. 
 After installing a new library, run `pip freeze > requirements.txt` (and announce it in the slack group, since it's a shared file).
 - We never commit to github `.venv_wind_energy/`, datasets or logs.

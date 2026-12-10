@@ -257,3 +257,10 @@ experiments/_template/models/
 experiments/_template/mlflow_artifacts/
 experiments/_template/logs/
 experiments/_template/results/
+
+# Archived bulk. Metrics and source under archive/ stay tracked.
+archive/**/models/
+archive/**/mlflow_artifacts/
+archive/**/logs/
+archive/**/results/prepared/
+archive/**/results/_previous/

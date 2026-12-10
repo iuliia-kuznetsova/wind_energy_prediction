@@ -1,6 +1,17 @@
 # Experiment log — Kelmarsh two-stage forecast
 
-Archived original-split experiments live under `experiments/` (and `experiments/_archive/`). The expanded-split ladder is `e01`…`e13` / `a1`–`a3` on `rerun/expanded-ladder`. Production code is still in top-level `src/` until Phase 3.
+The original-split E01–E15 results and the v1 expanded ladder (`e01`…`e13`, `a1`–`a3`) are in `archive/`. That tree is read-only. The v2 ladder is `experiments/exp_01` … `experiments/exp_06`. Its cells below stay “not recorded” until those runs finish. Production code is still in top-level `src/` until Phase 3.
+
+## v2 ladder (not recorded)
+
+| Id | Change | Status | Val MAE (kW) | Test MAE (kW) |
+| --- | --- | --- | ---: | ---: |
+| exp_01 | LightGBM baseline, monotone, ratio 1.00 | not recorded | not recorded | not recorded |
+| exp_02 | Ratio ceiling 1.25 | not recorded | not recorded | not recorded |
+| exp_03 | Remove monotone | not recorded | not recorded | not recorded |
+| exp_04 | CatBoost RMSE / RMSE | not recorded | not recorded | not recorded |
+| exp_05 | Stage 1 monotone | not recorded | not recorded | not recorded |
+| exp_06 | Stage 1 Quantile loss | not recorded | not recorded | not recorded |
 
 **Expanded-split references (template production config, 2026-12-09).**
 
@@ -15,7 +26,9 @@ Original-split E01–E15 numbers below are appendix material. Do not mix them wi
 
 **Acceptance criteria (expanded ladder).** Select on validation delivered MAE. Keep a change only if validation MAE improves by at least **0.15 kW**. NESO presets: the richer set must beat the simpler one by more than 0.15 kW. Gated correction: same 0.15 kW rule (no 0.3 kW clause). Test (turbine 2, 2024) is for reporting only. If validation improves but test worsens materially, do not promote. Validation MAE is **not comparable** between the original split (turbine 4 and 2016–2017 excluded) and the expanded split (all turbines, 2016–2022 / 2023).
 
-## Summary
+## Appendix: original-split E01–E15
+
+These numbers are historical. The files are in `archive/original_split_E01_E15/`. Do not use them as the parent of exp_01–exp_06.
 
 | Id | Experiment | Status | Split | Val MAE (kW) | Test MAE (kW) |
 | --- | --- | --- | --- | ---: | ---: |

@@ -41,6 +41,7 @@ from src.config import (
     N_OOF_FOLDS,
     RANDOM_STATE,
     SETTINGS,
+    PARENT,
     STAGE1_BACKEND,
     STAGE1_MONOTONE,
     STAGE1_WEIGHT_COL,
@@ -54,7 +55,7 @@ from src.config import (
     stage1_upper,
     with_threads,
 )
-from src.data_preprocessing import PREP_DIR, TRAIN_END
+from src.data_preprocessing import PREP_DIR, TRAIN_END, VAL_END
 from src.features_engineering_s1 import (
     FEATURES_PATH,
     STAGE1_MODEL_FEATURES,
@@ -65,7 +66,7 @@ from src.mlflow_tracking import log_regressor, stage_run
 
 log = logging.getLogger("modelling_stage1")
 
-from src.paths import ROOT, MODELS_DIR
+from src.paths import MODELS_DIR, REPO_ROOT, ROOT
 MODEL_PATH = MODELS_DIR / "stage1_model.joblib"
 CBM_PATH = MODELS_DIR / "stage1_model.cbm"
 PREDICTIONS_PATH = PREP_DIR / "power_available.parquet"
@@ -109,10 +110,18 @@ def monotone_constraints(features: list[str]) -> dict[str, int] | None:
         return None
     if "ws_capped" not in features:
         raise RuntimeError(f"ws_capped is missing from stage 1 features. Present: {features}")
+    index = features.index("ws_capped")
+    log.info("stage 1 monotone ws_capped index=%s", index)
+    if index != 7:
+        raise RuntimeError(f"ws_capped must be feature index 7, found {index}")
     if "wind_speed" in features:
         log.info("raw wind_speed is present and has no monotone constraint")
     log.info("stage 1 monotone_constraints: %s", STAGE1_MONOTONE)
     return dict(STAGE1_MONOTONE)
+
+
+class CollapseError(RuntimeError):
+    """Stage 1 predictions are not usable. Do not run stage 2."""
 
 
 def stage1_sample_weights(frame: pl.DataFrame) -> np.ndarray:
@@ -325,6 +334,58 @@ def _save_model(model, features: list[str], extra: dict) -> None:
         model.save_model(str(CBM_PATH))
 
 
+def _parent_normal_stage1_mae() -> float | None:
+    if not PARENT:
+        return None
+    path = REPO_ROOT / "experiments" / PARENT / "results" / "metrics.json"
+    if not path.exists():
+        raise CollapseError(f"parent {PARENT} has no metrics.json, so the 1.5x normal-row check cannot run")
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return float(payload["val"]["stage1_normal_production"]["mae"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CollapseError(
+            f"parent {PARENT} metrics.json has no val.stage1_normal_production.mae"
+        ) from exc
+
+
+def _require_stage1_range(predicted: pl.DataFrame) -> None:
+    """Reject a stage 1 model that is flat at high wind or much worse than its parent on normal rows."""
+    if SETTINGS.smoke_test:
+        return
+    source = pl.read_parquet(
+        FEATURES_PATH,
+        columns=["timestamp", "turbine", "ws", "state", "power_actual"],
+    ).rename({"ws": "wind_speed"})
+    joined = predicted.join(source, on=["timestamp", "turbine"], how="left")
+    high = joined.filter(pl.col("wind_speed") >= 12.5)
+    high_max = float(high.get_column("power_available").max()) if high.height else 0.0
+    log.info("stage 1 high-wind (>=12.5 m/s) prediction max=%.1f kW", high_max)
+    if high_max < 1900.0:
+        raise CollapseError(
+            f"Stage 1 high-wind prediction max={high_max:.1f} kW, below 1900 kW. "
+            "Stop: do not run stage 2."
+        )
+    parent_mae = _parent_normal_stage1_mae()
+    if parent_mae is None:
+        return
+    normal = joined.filter(
+        (pl.col("timestamp") >= pl.lit(TRAIN_END))
+        & (pl.col("timestamp") < pl.lit(VAL_END))
+        & ~pl.col("state").is_in(["stopped", "derated"])
+        & pl.col("power_actual").is_not_null()
+    )
+    if normal.height == 0:
+        raise CollapseError("No normal validation rows were available for the stage 1 MAE check")
+    child_mae = float((normal.get_column("power_actual") - normal.get_column("power_available")).abs().mean())
+    log.info("stage 1 normal-row val MAE=%.4f parent MAE=%.4f", child_mae, parent_mae)
+    if child_mae > 1.5 * parent_mae:
+        raise CollapseError(
+            f"Stage 1 normal-row val MAE {child_mae:.4f} is more than 1.5x the parent MAE {parent_mae:.4f}. "
+            "Stop: do not run stage 2."
+        )
+
+
 def run() -> int:
     setup_logging("modelling_stage1")
     train_path = PREP_DIR / "stage1_train.parquet"
@@ -374,9 +435,15 @@ def run() -> int:
         )
         fold_pred = predict_values(model, held_out, STAGE1_MODEL_FEATURES, upper=cap)
         fold_max = float(np.max(fold_pred)) if fold_pred.size else 0.0
-        log.info("stage 1 fold %s held-out prediction max=%.1f kW", fold, fold_max)
+        fit_info = _model_fit_info(model)
+        log.info(
+            "stage 1 fold %s held-out prediction max=%.1f kW best_iteration=%s",
+            fold,
+            fold_max,
+            fit_info.get("best_iteration"),
+        )
         if fold_max < 1000.0 and not SETTINGS.smoke_test:
-            raise RuntimeError(
+            raise CollapseError(
                 f"Stage 1 fold {fold} collapsed: held-out max={fold_max:.1f} kW. "
                 "Stop: do not continue OOF or stage 2."
             )
@@ -439,11 +506,12 @@ def run() -> int:
         pa_std,
     )
     if (pa_max < 1000.0 or pa_std < 80.0) and not SETTINGS.smoke_test:
-        raise RuntimeError(
+        raise CollapseError(
             "Stage 1 available-power predictions collapsed. "
             f"min={pa_min:.1f} max={pa_max:.1f} mean={pa_mean:.1f} std={pa_std:.1f}. "
             "Stop: do not build stage 2 targets from this series."
         )
+    _require_stage1_range(predicted)
     predicted.write_parquet(RAW_PREDICTIONS_PATH)
     publish_power_available()
     _save_model(final_model, STAGE1_MODEL_FEATURES, {"monotone_constraints": monotone})

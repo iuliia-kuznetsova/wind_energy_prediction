@@ -148,7 +148,9 @@ Add `cleanup_run()` in `experiments/_template/src/utils.py`. Call it at the end 
 Run cleanup only after the run has a recorded decision:
 
 1. A normal finish needs `results/metrics.json`, `results/files_read.txt`, a `FINISHED` MLflow pipeline run, and `decision.json` from `compare_to_parent.py` (exp_01 has no parent, so that step is skipped).
-2. A `REJECTED_COLLAPSED` finish needs `results/decision.json` only. `metrics.json` is not required, because OOF and stage 2 did not run. Cleanup still keeps logs, `train_config.json`, and `mlflow_artifacts/`.
+2. A `REJECTED_COLLAPSED` finish needs `results/decision.json` only. `metrics.json` is not required, because OOF and stage 2 did not run. The pipeline writes that decision and then calls `cleanup_run()`. Cleanup still keeps logs, `train_config.json`, and `mlflow_artifacts/`.
+
+A normal run’s decision is written by `compare_to_parent.py` after `main` returns. `main` therefore skips cleanup when `decision.json` is not there yet. Phase 2 runs `python experiments/exp_XX/src/main_exp_XX.py --cleanup-only` after the decision file exists.
 
 If the run failed for any other reason, skip cleanup.
 
@@ -179,7 +181,7 @@ These are the only template edits proposed. After them, regenerate all six from 
 | --- | --- |
 | `cleanup_run()` and `--keep-prepared` | §4, including the collapsed-run path that only requires `decision.json` |
 | Archive-path guard | `utils.install_read_guard` and `tools/check_experiment_consistency.py` fail if any path under `archive/` appears in an experiment’s code or in `files_read.txt` |
-| Parent-config check | `tools/check_parent_config.py` fails unless the effective config differs from the parent only in the declared keys: exp_02 `RATIO_MAX`; exp_03 `STAGE1_MONOTONE`; exp_04 stage backends and stage parameter dicts; exp_05 `STAGE1_MONOTONE`; exp_06 stage 1 `loss_function`. exp_01 has no parent. `EXPERIMENT_ID` and `PARENT` may differ. Run this before the consistency diffs are accepted |
+| Parent-config check | `tools/check_parent_config.py` fails unless the effective config differs from the parent only in the declared keys: exp_02 `RATIO_MAX`; exp_03 `STAGE1_MONOTONE`; exp_04 `STAGE1_BACKEND`, `STAGE2_BACKEND`, stage 1 `depth`, stage 2 `loss_function`; exp_05 `STAGE1_MONOTONE`; exp_06 stage 1 `loss_function`. exp_01 has no parent. `EXPERIMENT_ID` and `PARENT` may differ. Run this before the consistency diffs are accepted |
 | LightGBM categorical frames | Uncommitted working-tree fix. LightGBM 4.7 rejects string `turbine_id`. Without it, exp_01 cannot train. Commit this before the archive tag |
 | exp_06 post-fold checks | High-wind stage 1 max ≥ 1900 kW, and normal-row stage 1 MAE ≤ 1.5× parent. The 1000 kW fold abort already exists |
 | Print the MLflow tracking URI | At the start of each run, print `sqlite:///` plus the absolute path of `experiments/<id>/mlflow_artifacts/mlflow.db` |
@@ -276,7 +278,7 @@ Mapping recorded in `archive/README.md`:
 | `mlflow_artifacts/` | 2,185,676 | 2.2 MB | KEEP until Phase 3. Gitignored |
 | `logs/` | 13,106 | 0.01 MB | KEEP until Phase 3. Gitignored |
 | `README.md`, `README_EXPERIMENTS.md`, `RERUN_PLAN.md`, `RERUN_PLAN_V2.md`, `CLEANUP_PLAN.md`, `CLEANUP_LOG.md`, `eda_results.md`, notebooks, `requirements.txt`, `LICENSE` | | | KEEP |
-| `.venv_cleanup/`, `.venv_wind_energy/` | not measured | | KEEP on disk, already gitignored. Training uses `.venv_cleanup` |
+| `.venv_wind_energy/` | not measured | | KEEP on disk, already gitignored. Training uses this environment. `.venv_cleanup/` was removed on 2026-12-10 |
 
 Top-level `results/*.parquet` (forecast and stage-1 predictions, 19.9 MB) are gitignored production outputs. They are Phase 3 candidates, not part of the Phase 1 deletion list.
 
@@ -284,7 +286,7 @@ Top-level `results/*.parquet` (forecast and stage-1 predictions, 19.9 MB) are gi
 
 ### 6.4 Irreversible deletions
 
-A git tag does not contain these. Deleting them cannot be undone from git. Phase 1 only archives and verifies checksums. Deletion of this list is a separate step after you confirm the manifest. `e08` was stopped on 2026-12-10 before the archive, so its size is the stopped snapshot, not a live write.
+A git tag does not contain these. Deleting them cannot be undone from git. Phase 1 only archives and verifies checksums. Deletion of this list is a separate step after you confirm the manifest. `e08` was stopped on 2026-12-10 before the archive, so its size is the stopped snapshot, not a live write. The paths below have since moved: `experiments/e01` and the other v1 folders are now `archive/ladder_v1_expanded/<id>/`, with the same tails (`results/prepared/`, `models/`, and so on). The deletion step uses those archived paths.
 
 | Path | Bytes | Size | Reason |
 | --- | ---: | ---: | --- |
@@ -370,7 +372,7 @@ Forecast parquets, `metrics.json`, `decision.json`, `bootstrap.json`, and `train
 2. Commit the LightGBM categorical fix and the v1 bookkeeping, including this plan. Tag `pre-archive` on that commit. Approved.
 3. Create `rerun/ladder-v2` at that tag. Archive work happens on the new branch.
 4. Write `archive/archive_manifest.json` with path, bytes, SHA-256, action, and reason. `git mv` the tracked trees. Gitignored files that move with the directory are hashed again at the destination. This step does not delete §6.4.
-5. After you confirm the verified manifest, delete the irreversible paths in a separate step.
+5. After you confirm the verified manifest, delete the irreversible paths in a separate step. Confirmed and done on 2026-12-10: 27,278,269,764 bytes across 45 paths. `results/e01_A`–`e01_D` and the nested `results/<id>/` plot folders were kept because they are not hash subsets of the larger copies. `e04` logs were kept. `data/processed/` was kept.
 6. Write `archive/README.md`: purpose, layout, the old-id → new-id map, where each kept result file lives, and the sentence “read-only: nothing here is edited or run”.
 7. Extend `.gitignore` so `archive/**/models/`, `mlflow_artifacts/`, `logs/`, and `*.parquet` stay ignored.
 8. Point `README_EXPERIMENTS.md` at the archive for old numbers. The v2 table is empty until Phase 2 writes real `metrics.json` files. Cells stay `not recorded` rather than filled from memory.
@@ -380,7 +382,7 @@ Forecast parquets, `metrics.json`, `decision.json`, `bootstrap.json`, and `train
 
 For each of exp_01, exp_02, exp_03, exp_04, exp_05, exp_06:
 
-1. Train from scratch with `.venv_cleanup`. One process at a time. Do not edit scripts while it runs.
+1. Train from scratch with `.venv_wind_energy`. One process at a time. Do not edit scripts while it runs.
 2. For exp_01–exp_05, compare delivered MAE with the reference. Outside 0.01 kW: stop.
 3. Run `compare_to_parent.py` (not for exp_01).
 4. Apply the decision rules in §3. Stop and ask if exp_02, exp_03, or exp_04 is not `ACCEPTED`, or if exp_05 is not `REJECTED`. On `NO_MEANINGFUL_DIFFERENCE` or a guard failure, stop. A `REJECTED_COLLAPSED` exp_06 does not become the parent.
