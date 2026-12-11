@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
-# Open the MLflow UI for one experiment. The path is quoted because it contains spaces.
+# Open the shared ladder MLflow store. Every exp_* run is under kelmarsh_wind.
+# Usage: tools/mlflow_ui.sh [port]
+# An experiment id from the old form is ignored. The path is quoted because it contains spaces.
 set -euo pipefail
-if [[ $# -lt 1 || $# -gt 2 ]]; then
-  echo "usage: tools/mlflow_ui.sh <experiment_id> [port]" >&2
+if [[ $# -gt 2 ]]; then
+  echo "usage: tools/mlflow_ui.sh [port]" >&2
   exit 2
 fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-EXP_ID="$1"
-PORT="${2:-5000}"
-DB="$ROOT/experiments/$EXP_ID/mlflow_artifacts/mlflow.db"
+PORT="5000"
+if [[ $# -ge 1 && "$1" =~ ^[0-9]+$ ]]; then
+  PORT="$1"
+elif [[ $# -eq 2 && "$2" =~ ^[0-9]+$ ]]; then
+  echo "experiment id '$1' is ignored; opening the shared kelmarsh_wind store" >&2
+  PORT="$2"
+elif [[ $# -eq 1 ]]; then
+  echo "experiment id '$1' is ignored; opening the shared kelmarsh_wind store" >&2
+fi
+DB="$ROOT/experiments/mlflow/mlflow.db"
 if [[ ! -f "$DB" ]]; then
   echo "no MLflow database at $DB" >&2
   exit 1

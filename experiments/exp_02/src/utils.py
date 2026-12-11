@@ -392,13 +392,27 @@ def _parquet_rows(path: Path) -> int | None:
 
 
 def _mlflow_finished() -> bool:
-    database = MLFLOW_DIR / "mlflow.db"
+    """The latest parent run for this ladder step finished in the shared store."""
+    from src.config import EXPERIMENT_ID
+    from src.mlflow_tracking import TRACKING_DB
+
+    database = TRACKING_DB
     if not database.exists():
         return False
     import sqlite3
 
     with sqlite3.connect(database) as connection:
-        row = connection.execute("SELECT status FROM runs ORDER BY start_time DESC LIMIT 1").fetchone()
+        row = connection.execute(
+            """
+            SELECT runs.status
+            FROM runs
+            JOIN params ON params.run_uuid = runs.run_uuid
+            WHERE params.key = 'experiment_id' AND params.value = ?
+            ORDER BY runs.start_time DESC
+            LIMIT 1
+            """,
+            (EXPERIMENT_ID,),
+        ).fetchone()
     return bool(row and row[0] == "FINISHED")
 
 

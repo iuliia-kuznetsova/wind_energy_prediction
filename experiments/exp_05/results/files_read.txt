@@ -1,0 +1,17 @@
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\scada_merged.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\features.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\stage1_train.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\stage1_val.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\power_available_raw.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\power_available.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\features_stage2.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\stage2_train.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\stage2_val.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\models\stage1_model.joblib
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\models\stage2_model.joblib
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\stage1_test.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\prepared\stage2_test.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\stage1_val_predictions.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\forecast_val.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\stage1_test_predictions.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_05\results\forecast_test.parquet

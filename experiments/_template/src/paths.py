@@ -15,6 +15,9 @@ MODELS_DIR = EXP_ROOT / "models"
 RESULTS_DIR = EXP_ROOT / "results"
 LOGS_DIR = EXP_ROOT / "logs"
 MLFLOW_DIR = EXP_ROOT / "mlflow_artifacts"
+# One store for the whole ladder. The UI experiment name stays kelmarsh_wind;
+# each ladder step is a run name (exp_01, exp_02, ...).
+SHARED_MLFLOW_DIR = REPO_ROOT / "experiments" / "mlflow"
 ROOT = EXP_ROOT
 
 

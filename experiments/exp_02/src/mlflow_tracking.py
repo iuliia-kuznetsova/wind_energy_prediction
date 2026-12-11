@@ -1,6 +1,7 @@
 """Local MLflow tracking for the two model stages and the evaluation metrics.
 
-Runs are stored in ``mlflow.db``. Model files and reports are stored in ``mlflow_artifacts``.
+Every ladder step writes to ``experiments/mlflow/mlflow.db``. The MLflow experiment
+name is ``kelmarsh_wind``. The run name is the ladder id.
 """
 
 from __future__ import annotations
@@ -16,9 +17,9 @@ import mlflow
 
 from src.logging_setup import setup_logging
 
-from src.paths import ROOT, MLFLOW_DIR
-TRACKING_DB = MLFLOW_DIR / "mlflow.db"
-ARTIFACT_DIR = MLFLOW_DIR
+from src.paths import SHARED_MLFLOW_DIR
+TRACKING_DB = SHARED_MLFLOW_DIR / "mlflow.db"
+ARTIFACT_DIR = SHARED_MLFLOW_DIR
 EXPERIMENT = "kelmarsh_wind"
 
 MODEL_PARAM_KEYS = (
@@ -46,7 +47,6 @@ def configure() -> None:
     """Store runs in a local SQLite database and artifacts beside it."""
     setup_logging("mlflow_tracking")
     ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
-    MLFLOW_DIR.mkdir(parents=True, exist_ok=True)
     tracking_uri = "sqlite:///" + TRACKING_DB.resolve().as_posix()
     mlflow.set_tracking_uri(tracking_uri)
     client = mlflow.MlflowClient()

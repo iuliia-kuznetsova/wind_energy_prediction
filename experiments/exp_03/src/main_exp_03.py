@@ -1,4 +1,8 @@
-"""Experiment orchestrator. Copied to main_<id>.py; behaviour is driven by config."""
+"""Experiment orchestrator. Copied to main_<id>.py; behaviour is driven by config.
+
+Usage
+python main_exp_03.py --preset A --rebuild --skip-preprocessing --skip-features-stage1 --skip-split-stage1 --skip-model-stage1 --skip-features-stage2 --skip-split-stage2 --skip-outage-classifier --skip-model-stage2 --skip-prediction --skip-evaluating --keep-prepared --cleanup-only
+"""
 
 from __future__ import annotations
 
