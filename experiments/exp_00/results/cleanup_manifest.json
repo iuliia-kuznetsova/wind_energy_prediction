@@ -1,0 +1,21 @@
+{
+  "experiment": "exp_00",
+  "entries": [
+    {
+      "path": "results/prepared",
+      "bytes": 750491417,
+      "parquet_rows": 11358708
+    },
+    {
+      "path": "results/_previous",
+      "bytes": 9490537,
+      "parquet_rows": 368064
+    },
+    {
+      "path": "src/__pycache__",
+      "bytes": 246727,
+      "parquet_rows": null
+    }
+  ],
+  "bytes_freed": 760228681
+}

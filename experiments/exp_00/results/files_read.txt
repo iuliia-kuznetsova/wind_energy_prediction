@@ -1,0 +1,2 @@
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_00\results\prepared\scada_merged.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\exp_00\results\prepared\features.parquet
