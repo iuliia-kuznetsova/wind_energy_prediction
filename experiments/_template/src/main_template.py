@@ -194,7 +194,15 @@ def _run_classifiers() -> None:
 
 
 def run_model_chain(args: argparse.Namespace, *, skip_stage1_fit: bool) -> None:
-    if skip_stage1_fit or args.skip_model_stage1:
+    from src.config import STAGE1_REUSE_FROM
+
+    if STAGE1_REUSE_FROM and not skip_stage1_fit and not args.skip_model_stage1:
+        from src.stage1_cache import reuse_stage1
+
+        log.info("STEP 5: Reusing stage 1 from %s", STAGE1_REUSE_FROM)
+        reuse_stage1(STAGE1_REUSE_FROM)
+        log.info("STEP 5 DONE")
+    elif skip_stage1_fit or args.skip_model_stage1:
         log.info("STEP 5: Reapplying the current prediction cap")
         publish_power_available()
         log.info("STEP 5 DONE")

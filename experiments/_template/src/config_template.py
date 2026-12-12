@@ -28,14 +28,15 @@ MIN_DENOM_FRAC = 0.05
 N_OOF_FOLDS = 5
 HIGH_WIND_EVAL_MS = 11.0
 LOW_POWER_FRAC = 0.10
-APPLY_STAGE1_CAP = True
+APPLY_STAGE1_CAP = False
 
 STAGE1_BACKEND = "catboost"
 STAGE2_BACKEND = "catboost"
-STAGE1_MONOTONE: dict[str, int] | None = {"ws_capped": 1}
+STAGE1_MONOTONE: dict[str, int] | None = None
 STAGE1_SAMPLE_WEIGHT = False
+STAGE1_REUSE_FROM: str | None = None
 USE_STAGE1_CALIBRATOR = False
-USE_OUTAGE_CLF = True
+USE_OUTAGE_CLF = False
 OUTAGE_MODE = "binary"
 CLASSIFIER_OOF = True
 PIN_THREADS = True
@@ -45,7 +46,7 @@ N_JOBS = 8
 OUTAGE_THRESHOLD_GRID = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
 NESO_PRESET = "none"
 GATED_CORRECTION = False
-STAGE2_EXTRA_FEATURES: list[str] = ["p_stopped_or_derated_next"]
+STAGE2_EXTRA_FEATURES: list[str] = []
 
 STAGE1_WEIGHT_COL = "wind_speed"
 STAGE1_WEIGHT_LOW_MS = 6.0
@@ -57,7 +58,7 @@ CATBOOST_PARAMS_STAGE1 = {
     "loss_function": "RMSE",
     "iterations": 2000,
     "learning_rate": 0.03,
-    "depth": 5,
+    "depth": 6,
     "l2_leaf_reg": 3.0,
     "random_seed": RANDOM_STATE,
     "grow_policy": "SymmetricTree",
@@ -67,7 +68,7 @@ CATBOOST_PARAMS_STAGE1 = {
     "allow_writing_files": False,
 }
 CATBOOST_PARAMS_STAGE2 = {
-    "loss_function": "Quantile:alpha=0.5",
+    "loss_function": "RMSE",
     "iterations": 2000,
     "learning_rate": 0.03,
     "depth": 6,

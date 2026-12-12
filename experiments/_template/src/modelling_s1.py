@@ -566,6 +566,10 @@ def run() -> int:
             report_path,
         )
     log.info("wrote %s  %s rows", PREDICTIONS_PATH.name, f"{predicted.height:,}")
+    from src.stage1_cache import assert_parent_stage1_match, write_stage1_cache
+
+    assert_parent_stage1_match(predicted)
+    write_stage1_cache()
     return 0
 
 

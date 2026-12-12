@@ -1,15 +1,13 @@
 {
+  "ladder": "v2",
   "phase": 2,
-  "current": "e07",
-  "parent": "e07",
-  "last_accepted": "e07",
-  "status": "ACCEPTED",
-  "winner_preset": "C",
-  "apply_stage1_cap": false,
-  "ratio_max": 1.25,
-  "val_delivered_mae": 37.5285,
-  "test_delivered_mae": 34.6648,
-  "classifier_threshold": 0.8,
-  "next": "e08",
-  "note": "e07 accepted. Val improved 0.5722 kW and test improved 0.3594 kW. Matches the ladder reference."
+  "current": "exp_07",
+  "parent": "exp_04",
+  "last_accepted": "exp_04",
+  "status": "REJECTED",
+  "val_delivered_mae": 36.8344,
+  "test_delivered_mae": 35.0026,
+  "val_delta_vs_parent_kw": 0.1621,
+  "next": "exp_08",
+  "note": "exp_07 validation is 0.1621 kW worse than exp_04, so it is rejected. Stage-1 val and test predictions matched exp_04 with max abs diff 0. exp_06 remains NO_MEANINGFUL_DIFFERENCE and is not a parent. exp_05 is REJECTED. LightGBM reference misses stay open."
 }

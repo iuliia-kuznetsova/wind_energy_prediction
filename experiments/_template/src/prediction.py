@@ -113,6 +113,9 @@ def run() -> int:
         forecast_path = RESULTS_DIR / f"forecast_{split}.parquet"
         forecast.write_parquet(forecast_path)
         log.info("wrote %s  %s rows  ratio_max=%s", forecast_path.name, f"{forecast.height:,}", SETTINGS.ratio_max)
+    from src.stage1_cache import cache_split_predictions
+
+    cache_split_predictions()
     return 0
 
 

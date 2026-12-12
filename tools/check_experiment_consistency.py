@@ -15,6 +15,17 @@ if str(ROOT) not in sys.path:
 from tools.experiment_specs import LADDER_ORDER, SPECS
 
 TEMPLATE_SRC = ROOT / "experiments" / "_template" / "src"
+FROZEN_SRC = ROOT / "experiments" / "_template_frozen" / "src"
+FROZEN_IDS = {f"exp_0{i}" for i in range(7)}
+
+
+def _template_for(exp_id: str) -> Path:
+    """exp_00–exp_06 stay compared with the template copied before the exp_07 edits."""
+    if exp_id in FROZEN_IDS:
+        if not FROZEN_SRC.is_dir():
+            raise FileNotFoundError(f"missing frozen template {FROZEN_SRC}")
+        return FROZEN_SRC
+    return TEMPLATE_SRC
 
 
 def _rel_key(path: Path, exp_id: str) -> str:
@@ -45,7 +56,7 @@ def check_exp_00() -> list[str]:
     src_dir = ROOT / "experiments" / exp_id / "src"
     if not src_dir.exists():
         return [f"{exp_id}: missing {src_dir}"]
-    template = _file_map(TEMPLATE_SRC, None)
+    template = _file_map(_template_for(exp_id), None)
     experiment = _file_map(src_dir, exp_id)
     problems: list[str] = []
     extra = set(experiment) - set(template)
@@ -88,7 +99,7 @@ def check_one(exp_id: str) -> list[str]:
         return [f"{exp_id}: missing {src_dir}"]
     allowed = set(spec.get("allowed", [f"config_{exp_id}.py"]))
     allowed.add(f"config_{exp_id}.py")
-    template = _file_map(TEMPLATE_SRC, None)
+    template = _file_map(_template_for(exp_id), None)
     experiment = _file_map(src_dir, exp_id)
     problems: list[str] = []
     extra = sorted(set(experiment) - set(template))

@@ -1,0 +1,41 @@
+{
+  "experiment_id": "exp_07",
+  "random_seed": 42,
+  "thread_count": 8,
+  "n_jobs": 8,
+  "pin_threads": true,
+  "classifier_oof": true,
+  "git_commit": "f68a8acbd32993deb7259ac42acca6e69553e220",
+  "template_sha256": "ee4af2750c579c3ba6c0712d60874b77172cf646250a46165c59ee1f685c0941",
+  "library_versions": {
+    "python": "3.11.9",
+    "catboost": "1.2.10",
+    "lightgbm": "4.7.0",
+    "polars": "2.2.0",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "shap": "0.51.0",
+    "mlflow": "3.18.0"
+  },
+  "cpu": {
+    "model": "Intel(R) Core(TM) Ultra 7 155H",
+    "machine": "AMD64",
+    "cpu_count_logical": 22,
+    "cpu_count_physical": 16
+  },
+  "run_started_unix": 1797032300.4910142,
+  "parent": "exp_04",
+  "preset": null,
+  "legacy_match": false,
+  "smoke_test": false,
+  "exclude_years": [],
+  "exclude_train": [],
+  "exclude_test": [
+    1,
+    3,
+    4,
+    5,
+    6
+  ]
+}

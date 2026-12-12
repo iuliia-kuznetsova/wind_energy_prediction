@@ -1,0 +1,15 @@
+{
+  "phase": 2,
+  "current": "e07",
+  "parent": "e07",
+  "last_accepted": "e07",
+  "status": "ACCEPTED",
+  "winner_preset": "C",
+  "apply_stage1_cap": false,
+  "ratio_max": 1.25,
+  "val_delivered_mae": 37.5285,
+  "test_delivered_mae": 34.6648,
+  "classifier_threshold": 0.8,
+  "next": "e08",
+  "note": "e07 accepted. Val improved 0.5722 kW and test improved 0.3594 kW. Matches the ladder reference."
+}

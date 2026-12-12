@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import shutil
 import sys
@@ -105,6 +106,12 @@ def create_experiment(exp_id: str, *, force: bool = False) -> Path:
     config_text = _apply_nested(config_text, spec.get("nested", {}))
     (src_dest / f"config_{exp_id}.py").write_text(config_text, encoding="utf-8")
     (dest / "README.md").write_text(_readme(exp_id, spec), encoding="utf-8")
+    hasher = hashlib.sha256()
+    for path in sorted(item for item in (TEMPLATE / "src").glob("*.py") if item.is_file()):
+        hasher.update(path.name.encode("utf-8"))
+        hasher.update(b"\n")
+        hasher.update(path.read_bytes())
+    (dest / "template_sha256.txt").write_text(hasher.hexdigest() + "\n", encoding="utf-8")
     print(f"created {dest}")
     return dest
 

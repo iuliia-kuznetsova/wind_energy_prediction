@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -142,6 +143,33 @@ def _is_archive_path(path: Path) -> bool:
     return _is_relative_to(path, REPO_ROOT / "archive") or "archive" in path.parts
 
 
+def _allowed_stage1_reuse_read(path: Path) -> bool:
+    """The source stage-1 cache, and that source's val/test prediction files. Nothing else."""
+    try:
+        from src.config import PARENT, STAGE1_REUSE_FROM
+    except ImportError:
+        return False
+    experiments = REPO_ROOT / "experiments"
+    prediction_names = {"stage1_val_predictions.parquet", "stage1_test_predictions.parquet"}
+    if STAGE1_REUSE_FROM:
+        source_results = (experiments / STAGE1_REUSE_FROM / "results").resolve()
+        cache = source_results / "stage1_cache"
+        try:
+            path.relative_to(cache)
+            return True
+        except ValueError:
+            pass
+        if path.parent == source_results and path.name in prediction_names:
+            return True
+        if path == source_results / "metrics.json":
+            return True
+    elif PARENT:
+        parent_results = (experiments / PARENT / "results").resolve()
+        if path.parent == parent_results and path.name in prediction_names:
+            return True
+    return False
+
+
 def _check_read(source) -> None:
     if RUN_STARTED_AT is None:
         return
@@ -149,6 +177,8 @@ def _check_read(source) -> None:
     FILES_READ.append(str(path))
     if _is_archive_path(path):
         raise RuntimeError(f"from-scratch guard: refusing archive path {path}")
+    if _allowed_stage1_reuse_read(path):
+        return
     if _is_relative_to(path, RAW_DIR):
         return
     if _is_relative_to(path, PREP_DIR):
@@ -344,6 +374,20 @@ def cpu_info() -> dict:
     return info
 
 
+def template_sha256() -> str:
+    """Hash recorded when this experiment was copied, otherwise the live template src tree."""
+    pinned = EXP_ROOT / "template_sha256.txt"
+    if pinned.exists():
+        return pinned.read_text(encoding="utf-8").strip()
+    hasher = hashlib.sha256()
+    src = REPO_ROOT / "experiments" / "_template" / "src"
+    for path in sorted(item for item in src.glob("*.py") if item.is_file()):
+        hasher.update(path.name.encode("utf-8"))
+        hasher.update(b"\n")
+        hasher.update(path.read_bytes())
+    return hasher.hexdigest()
+
+
 def write_train_config(extra: dict | None = None) -> Path:
     from src.config import (
         N_JOBS,
@@ -361,6 +405,7 @@ def write_train_config(extra: dict | None = None) -> Path:
         "pin_threads": SETTINGS.pin_threads,
         "classifier_oof": SETTINGS.classifier_oof,
         "git_commit": git_commit(),
+        "template_sha256": template_sha256(),
         "library_versions": library_versions(),
         "cpu": cpu_info(),
         "run_started_unix": RUN_STARTED_AT,
@@ -417,7 +462,7 @@ def _mlflow_finished() -> bool:
 
 
 def cleanup_run(*, collapsed: bool = False, keep_prepared: bool = False) -> dict:
-    """Delete regenerable prepared data after the run record is on disk. Never touches metrics or models."""
+    """Delete regenerable prepared data after the run record is on disk. Keeps results/stage1_cache, metrics, and models."""
     from src.config import CLEANUP_PREPARED, EXPERIMENT_ID, PARENT
 
     if keep_prepared or not CLEANUP_PREPARED:
@@ -440,8 +485,13 @@ def cleanup_run(*, collapsed: bool = False, keep_prepared: bool = False) -> dict
     if not ready:
         log.info("cleanup skipped: required outputs are missing")
         return {"skipped": True, "reason": "required outputs missing"}
+    cache = (RESULTS_DIR / "stage1_cache").resolve()
     targets = [PREP_DIR, RESULTS_DIR / "_previous"]
-    targets.extend(path for path in EXP_ROOT.rglob("__pycache__") if path.is_dir())
+    targets.extend(
+        path
+        for path in EXP_ROOT.rglob("__pycache__")
+        if path.is_dir() and cache not in path.resolve().parents and path.resolve() != cache
+    )
     entries = []
     freed = 0
     for target in targets:
