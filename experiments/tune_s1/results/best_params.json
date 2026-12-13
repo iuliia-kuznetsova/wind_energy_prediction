@@ -1,0 +1,234 @@
+{
+  "study": "tune_s1",
+  "selected_by": "validation_mae",
+  "test_scores_ignored": true,
+  "selected_trial": 4,
+  "validation_mae": 41.3897,
+  "validation_rows": 218426,
+  "best_iteration": 896,
+  "trial_0_validation_mae": 41.4703,
+  "improvement_vs_trial_0_kw": 0.0806,
+  "stage1_gain_bar_kw": 0.1,
+  "below_stage1_gain_bar": true,
+  "catboost_params": {
+    "loss_function": "RMSE",
+    "iterations": 2000,
+    "learning_rate": 0.038739040741088984,
+    "depth": 8,
+    "l2_leaf_reg": 1.8559980846490576,
+    "random_seed": 42,
+    "grow_policy": "SymmetricTree",
+    "od_type": "Iter",
+    "od_wait": 100,
+    "verbose": 100,
+    "allow_writing_files": false,
+    "random_strength": 0.2327067708383781,
+    "border_count": 254
+  },
+  "top2": [
+    {
+      "rank": 1,
+      "trial": 4,
+      "validation_mae": 41.3897,
+      "validation_rows": 218426,
+      "best_iteration": 896,
+      "tree_count": 897,
+      "searched_params": {
+        "depth": 8,
+        "learning_rate": 0.038739040741088984,
+        "l2_leaf_reg": 1.8559980846490576,
+        "random_strength": 0.2327067708383781,
+        "border_count": 254
+      },
+      "catboost_params": {
+        "loss_function": "RMSE",
+        "iterations": 2000,
+        "learning_rate": 0.038739040741088984,
+        "depth": 8,
+        "l2_leaf_reg": 1.8559980846490576,
+        "random_seed": 42,
+        "grow_policy": "SymmetricTree",
+        "od_type": "Iter",
+        "od_wait": 100,
+        "verbose": 100,
+        "allow_writing_files": false,
+        "random_strength": 0.2327067708383781,
+        "border_count": 254
+      }
+    },
+    {
+      "rank": 2,
+      "trial": 0,
+      "validation_mae": 41.4703,
+      "validation_rows": 218426,
+      "best_iteration": 1994,
+      "tree_count": 1995,
+      "searched_params": {
+        "depth": 6,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 3.0
+      },
+      "catboost_params": {
+        "loss_function": "RMSE",
+        "iterations": 2000,
+        "learning_rate": 0.03,
+        "depth": 6,
+        "l2_leaf_reg": 3.0,
+        "random_seed": 42,
+        "grow_policy": "SymmetricTree",
+        "od_type": "Iter",
+        "od_wait": 100,
+        "verbose": 100,
+        "allow_writing_files": false
+      }
+    }
+  ],
+  "top5": [
+    {
+      "rank": 1,
+      "trial": 4,
+      "validation_mae": 41.3897,
+      "validation_rows": 218426,
+      "best_iteration": 896,
+      "tree_count": 897,
+      "searched_params": {
+        "depth": 8,
+        "learning_rate": 0.038739040741088984,
+        "l2_leaf_reg": 1.8559980846490576,
+        "random_strength": 0.2327067708383781,
+        "border_count": 254
+      },
+      "catboost_params": {
+        "loss_function": "RMSE",
+        "iterations": 2000,
+        "learning_rate": 0.038739040741088984,
+        "depth": 8,
+        "l2_leaf_reg": 1.8559980846490576,
+        "random_seed": 42,
+        "grow_policy": "SymmetricTree",
+        "od_type": "Iter",
+        "od_wait": 100,
+        "verbose": 100,
+        "allow_writing_files": false,
+        "random_strength": 0.2327067708383781,
+        "border_count": 254
+      }
+    },
+    {
+      "rank": 2,
+      "trial": 0,
+      "validation_mae": 41.4703,
+      "validation_rows": 218426,
+      "best_iteration": 1994,
+      "tree_count": 1995,
+      "searched_params": {
+        "depth": 6,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 3.0
+      },
+      "catboost_params": {
+        "loss_function": "RMSE",
+        "iterations": 2000,
+        "learning_rate": 0.03,
+        "depth": 6,
+        "l2_leaf_reg": 3.0,
+        "random_seed": 42,
+        "grow_policy": "SymmetricTree",
+        "od_type": "Iter",
+        "od_wait": 100,
+        "verbose": 100,
+        "allow_writing_files": false
+      }
+    },
+    {
+      "rank": 3,
+      "trial": 17,
+      "validation_mae": 41.4901,
+      "validation_rows": 218426,
+      "best_iteration": 1981,
+      "tree_count": 1982,
+      "searched_params": {
+        "depth": 6,
+        "learning_rate": 0.032959073513821074,
+        "l2_leaf_reg": 2.4701858395088028,
+        "random_strength": 4.168043620362359,
+        "border_count": 254
+      },
+      "catboost_params": {
+        "loss_function": "RMSE",
+        "iterations": 2000,
+        "learning_rate": 0.032959073513821074,
+        "depth": 6,
+        "l2_leaf_reg": 2.4701858395088028,
+        "random_seed": 42,
+        "grow_policy": "SymmetricTree",
+        "od_type": "Iter",
+        "od_wait": 100,
+        "verbose": 100,
+        "allow_writing_files": false,
+        "random_strength": 4.168043620362359,
+        "border_count": 254
+      }
+    },
+    {
+      "rank": 4,
+      "trial": 18,
+      "validation_mae": 41.4966,
+      "validation_rows": 218426,
+      "best_iteration": 1747,
+      "tree_count": 1748,
+      "searched_params": {
+        "depth": 7,
+        "learning_rate": 0.04050113422064021,
+        "l2_leaf_reg": 2.4671410693497835,
+        "random_strength": 0.6244862364913849,
+        "border_count": 128
+      },
+      "catboost_params": {
+        "loss_function": "RMSE",
+        "iterations": 2000,
+        "learning_rate": 0.04050113422064021,
+        "depth": 7,
+        "l2_leaf_reg": 2.4671410693497835,
+        "random_seed": 42,
+        "grow_policy": "SymmetricTree",
+        "od_type": "Iter",
+        "od_wait": 100,
+        "verbose": 100,
+        "allow_writing_files": false,
+        "random_strength": 0.6244862364913849,
+        "border_count": 128
+      }
+    },
+    {
+      "rank": 5,
+      "trial": 11,
+      "validation_mae": 41.4971,
+      "validation_rows": 218426,
+      "best_iteration": 602,
+      "tree_count": 603,
+      "searched_params": {
+        "depth": 8,
+        "learning_rate": 0.05209962671135634,
+        "l2_leaf_reg": 5.1605529243650015,
+        "random_strength": 0.32798494182863347,
+        "border_count": 254
+      },
+      "catboost_params": {
+        "loss_function": "RMSE",
+        "iterations": 2000,
+        "learning_rate": 0.05209962671135634,
+        "depth": 8,
+        "l2_leaf_reg": 5.1605529243650015,
+        "random_seed": 42,
+        "grow_policy": "SymmetricTree",
+        "od_type": "Iter",
+        "od_wait": 100,
+        "verbose": 100,
+        "allow_writing_files": false,
+        "random_strength": 0.32798494182863347,
+        "border_count": 254
+      }
+    }
+  ]
+}

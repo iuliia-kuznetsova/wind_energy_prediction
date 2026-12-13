@@ -12,7 +12,7 @@ if str(ROOT) not in sys.path:
 
 from tools.experiment_specs import LADDER_ORDER, SPECS
 
-ALWAYS_ALLOWED = {"EXPERIMENT_ID", "PARENT", "STAGE1_REUSE_FROM"}
+ALWAYS_ALLOWED = {"EXPERIMENT_ID", "PARENT", "STAGE1_REUSE_FROM", "TUNING_SOURCE", "TUNING_PARAMS_SHA256"}
 
 
 def _literal(node: ast.AST, values: dict):

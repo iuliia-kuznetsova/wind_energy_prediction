@@ -1,0 +1,63 @@
+{
+  "completed_trials": 3,
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 41.4703,
+      "params": {
+        "depth": 6,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 3.0
+      },
+      "fit_seconds": 753.7249711000004,
+      "trial_seconds": 755.1152581999995,
+      "validation_rows": 218426,
+      "max_abs_diff_vs_exp_04": 0.0
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 41.631,
+      "params": {
+        "depth": 5,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 3.0
+      },
+      "fit_seconds": 533.8288445999997,
+      "trial_seconds": 535.2590901000003,
+      "validation_rows": 218426,
+      "max_abs_diff_vs_exp_04": null
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "value": 41.7101,
+      "params": {
+        "depth": 5,
+        "learning_rate": 0.09423875899553878,
+        "l2_leaf_reg": 12.057126287443763,
+        "random_strength": 1.5751320499779735,
+        "border_count": 128
+      },
+      "fit_seconds": 273.73090890000003,
+      "trial_seconds": 274.80517750000035,
+      "validation_rows": 218426,
+      "max_abs_diff_vs_exp_04": null
+    }
+  ],
+  "model_bytes": {
+    "trial_000.joblib": 4279107,
+    "trial_000.json": 3308,
+    "trial_001.joblib": 3172147,
+    "trial_001.json": 3307,
+    "trial_002.joblib": 2688084,
+    "trial_002.json": 3440
+  },
+  "model_bytes_total": 10149393,
+  "mean_trial_seconds": 521.7,
+  "projected_trial_seconds": {
+    "20_total": 10434.5,
+    "30_total": 15651.8
+  }
+}

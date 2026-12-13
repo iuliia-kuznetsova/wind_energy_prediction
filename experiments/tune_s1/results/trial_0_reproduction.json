@@ -1,0 +1,9 @@
+{
+  "trial": 0,
+  "validation_mae": 41.4703,
+  "reference_mae": 41.4703,
+  "mae_difference": 0.0,
+  "max_abs_diff_vs_exp_04": 0.0,
+  "validation_rows": 218426,
+  "fit_seconds": 753.7
+}

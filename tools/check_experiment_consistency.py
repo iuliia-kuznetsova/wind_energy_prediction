@@ -16,15 +16,22 @@ from tools.experiment_specs import LADDER_ORDER, SPECS
 
 TEMPLATE_SRC = ROOT / "experiments" / "_template" / "src"
 FROZEN_SRC = ROOT / "experiments" / "_template_frozen" / "src"
+FROZEN_EXP07_SRC = ROOT / "experiments" / "_template_frozen_exp07" / "src"
 FROZEN_IDS = {f"exp_0{i}" for i in range(7)}
+TUNE_EXTRA = {"tune_s1": {"optuna_stage1.py"}, "tune_s2": {"optuna_stage2.py"}}
+TUNE_MISSING = {"tune_s1": set(), "tune_s2": set()}
 
 
 def _template_for(exp_id: str) -> Path:
-    """exp_00–exp_06 stay compared with the template copied before the exp_07 edits."""
+    """exp_00–exp_06 use the pre-exp_07 freeze. exp_07 uses the freeze from before the tuning-source edit."""
     if exp_id in FROZEN_IDS:
         if not FROZEN_SRC.is_dir():
             raise FileNotFoundError(f"missing frozen template {FROZEN_SRC}")
         return FROZEN_SRC
+    if exp_id == "exp_07":
+        if not FROZEN_EXP07_SRC.is_dir():
+            raise FileNotFoundError(f"missing frozen template {FROZEN_EXP07_SRC}")
+        return FROZEN_EXP07_SRC
     return TEMPLATE_SRC
 
 
@@ -131,6 +138,39 @@ def check_one(exp_id: str) -> list[str]:
     return problems
 
 
+def check_tune(exp_id: str) -> list[str]:
+    """Tuning tools may differ in config, main, and one Optuna module. Nothing else."""
+    src_dir = ROOT / "experiments" / exp_id / "src"
+    if not src_dir.exists():
+        return [f"{exp_id}: missing {src_dir}"]
+    template = _file_map(_template_for(exp_id), None)
+    experiment = _file_map(src_dir, exp_id)
+    problems: list[str] = []
+    extra = set(experiment) - set(template)
+    missing = set(template) - set(experiment)
+    if extra != TUNE_EXTRA[exp_id]:
+        problems.append(f"{exp_id}: extra files must be {sorted(TUNE_EXTRA[exp_id])}, found {sorted(extra)}")
+    if missing != TUNE_MISSING[exp_id]:
+        problems.append(f"{exp_id}: missing files must be {sorted(TUNE_MISSING[exp_id])}, found {sorted(missing)}")
+    allowed = {f"config_{exp_id}.py", f"main_{exp_id}.py"}
+    for key in sorted(set(template) & set(experiment)):
+        left = template[key].read_text(encoding="utf-8").splitlines(keepends=True)
+        right = experiment[key].read_text(encoding="utf-8").splitlines(keepends=True)
+        if left == right:
+            continue
+        dest_name = experiment[key].name
+        if dest_name in allowed:
+            print(f"{exp_id}: allowed diff {dest_name} ({sum(1 for _ in difflib.unified_diff(left, right))} diff lines)")
+            continue
+        diff = "".join(difflib.unified_diff(left, right, fromfile=f"_template/{key}", tofile=f"{exp_id}/{dest_name}"))
+        problems.append(f"{exp_id}: unexpected diff in {dest_name}\n{diff}")
+    archive_pattern = re.compile(r"""['\"]archive[/\\]""")
+    for path in sorted(src_dir.glob("*.py")):
+        if archive_pattern.search(path.read_text(encoding="utf-8")):
+            problems.append(f"{exp_id}: {path.name} contains an archive path")
+    return problems
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check experiment src/ against _template")
     parser.add_argument("experiment_id", nargs="?")
@@ -141,10 +181,13 @@ def main() -> int:
         ids = [args.experiment_id]
     else:
         ids = [*LADDER_ORDER, "exp_00"]
+        ids.extend(tune_id for tune_id in TUNE_EXTRA if (ROOT / "experiments" / tune_id / "src").is_dir())
     all_problems: list[str] = []
     for exp_id in ids:
         if exp_id == "exp_00":
             problems = check_exp_00()
+        elif exp_id in TUNE_EXTRA:
+            problems = check_tune(exp_id)
         elif exp_id not in SPECS:
             all_problems.append(f"unknown experiment {exp_id}")
             continue

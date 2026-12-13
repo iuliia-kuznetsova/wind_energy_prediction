@@ -1,0 +1,8 @@
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\tune_s1\results\prepared\stage1_train.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\tune_s1\results\prepared\stage1_val.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\tune_s1\results\prepared\stage1_test.parquet
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\tune_s1\results\trial_models\trial_004.joblib
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\tune_s1\results\trial_models\trial_000.joblib
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\tune_s1\results\trial_models\trial_017.joblib
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\tune_s1\results\trial_models\trial_018.joblib
+C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction\experiments\tune_s1\results\trial_models\trial_011.joblib

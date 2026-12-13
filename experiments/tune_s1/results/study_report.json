@@ -1,0 +1,63 @@
+{
+  "completed_trials": 20,
+  "selected_trial": 4,
+  "validation_mae": 41.3897,
+  "improvement_vs_trial_0_kw": 0.0806,
+  "below_stage1_gain_bar": true,
+  "best_params_sha256": "254d118c75feb5ed3669f09365a42fa1a476581af62fe9114ef85d45deb51eac",
+  "mean_trial_seconds": 563.1,
+  "plots": {
+    "optimization_history": "optimization_history.png",
+    "param_importance": "param_importance.png",
+    "param_importance_error": null
+  },
+  "model_bytes_total": 75080305,
+  "test_scores_change_selection": false,
+  "top5_test": [
+    {
+      "rank": 1,
+      "trial": 4,
+      "validation_mae": 41.3897,
+      "test_mae": 46.621,
+      "test_rmse": 65.1512,
+      "test_bias": 27.9758,
+      "test_rows": 31514
+    },
+    {
+      "rank": 2,
+      "trial": 0,
+      "validation_mae": 41.4703,
+      "test_mae": 46.4258,
+      "test_rmse": 64.8709,
+      "test_bias": 27.8895,
+      "test_rows": 31514
+    },
+    {
+      "rank": 3,
+      "trial": 17,
+      "validation_mae": 41.4901,
+      "test_mae": 46.3472,
+      "test_rmse": 64.6926,
+      "test_bias": 27.6756,
+      "test_rows": 31514
+    },
+    {
+      "rank": 4,
+      "trial": 18,
+      "validation_mae": 41.4966,
+      "test_mae": 46.791,
+      "test_rmse": 65.3933,
+      "test_bias": 27.9544,
+      "test_rows": 31514
+    },
+    {
+      "rank": 5,
+      "trial": 11,
+      "validation_mae": 41.4971,
+      "test_mae": 46.6195,
+      "test_rmse": 65.1389,
+      "test_bias": 27.9351,
+      "test_rows": 31514
+    }
+  ]
+}

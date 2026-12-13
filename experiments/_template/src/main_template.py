@@ -332,6 +332,12 @@ def run_full_pipeline(args: argparse.Namespace) -> None:
             "exclude_train": list(EXCLUDE_TRAIN),
             "exclude_test": list(EXCLUDE_TEST),
         }
+        from src import config as experiment_config
+
+        if hasattr(experiment_config, "TUNING_SOURCE"):
+            extra["tuning_source"] = experiment_config.TUNING_SOURCE
+        if hasattr(experiment_config, "TUNING_PARAMS_SHA256"):
+            extra["tuning_params_sha256"] = experiment_config.TUNING_PARAMS_SHA256
         write_train_config(extra)
         with pipeline_run(
             {
