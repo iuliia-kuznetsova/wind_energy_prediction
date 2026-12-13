@@ -1,13 +1,13 @@
 {
   "ladder": "v2",
   "phase": 2,
-  "current": "exp_07",
+  "current": "exp_08",
   "parent": "exp_04",
   "last_accepted": "exp_04",
-  "status": "REJECTED",
-  "val_delivered_mae": 36.8344,
-  "test_delivered_mae": 35.0026,
-  "val_delta_vs_parent_kw": 0.1621,
-  "next": "exp_08",
-  "note": "exp_07 validation is 0.1621 kW worse than exp_04, so it is rejected. Stage-1 val and test predictions matched exp_04 with max abs diff 0. exp_06 remains NO_MEANINGFUL_DIFFERENCE and is not a parent. exp_05 is REJECTED. LightGBM reference misses stay open."
+  "status": "SKIPPED_BELOW_STAGE1_BAR",
+  "val_delivered_mae": null,
+  "test_delivered_mae": null,
+  "val_delta_vs_parent_kw": null,
+  "next": "exp_09",
+  "note": "exp_08 was not trained. tune_s1 trial 4 validation MAE 41.3897 versus trial 0 41.4703 on 218426 rows, a gain of 0.0806 kW, below the 0.10 kW bar. best_params.json SHA-256 254d118c75feb5ed3669f09365a42fa1a476581af62fe9114ef85d45deb51eac. Parent stays exp_04. exp_07 remains REJECTED and is not a parent. exp_06 remains NO_MEANINGFUL_DIFFERENCE. exp_05 remains REJECTED. LightGBM reference misses stay open."
 }

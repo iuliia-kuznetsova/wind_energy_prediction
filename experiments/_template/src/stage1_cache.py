@@ -9,6 +9,7 @@ import ast
 import hashlib
 import json
 import logging
+import re
 import shutil
 from pathlib import Path
 
@@ -278,6 +279,181 @@ def _assert_reuse(source_id: str, cache: Path) -> dict[str, float]:
     return diffs
 
 
+def _assert_scientific_parent(parent_id: str, cache: Path) -> dict[str, float]:
+    """Copied stage-1 predictions must match the scientific parent at max abs diff 0."""
+    parent_results = REPO_ROOT / "experiments" / parent_id / "results"
+    diffs: dict[str, float] = {}
+    for split, filename in (("val", "stage1_val_predictions.parquet"), ("test", "stage1_test_predictions.parquet")):
+        copied = cache / filename
+        reference = parent_results / filename
+        if not copied.exists() or not reference.exists():
+            raise RuntimeError(
+                f"Cannot check reused stage 1 against {parent_id}; missing {filename}. Stage 1 was not trained."
+            )
+        diff = _prediction_diff(copied, reference)
+        if diff != 0.0:
+            raise RuntimeError(
+                f"Reused {split} stage-1 predictions differ from scientific parent {parent_id}; "
+                f"max abs diff {diff}. Stage 1 was not trained."
+            )
+        diffs[split] = diff
+    return diffs
+
+
+def _fingerprint_mismatch(source_fp: dict, current_fp: dict) -> str:
+    mismatched = [
+        key
+        for key in sorted(set(source_fp) | set(current_fp))
+        if key != "sha256" and source_fp.get(key) != current_fp.get(key)
+    ]
+    detail = ", ".join(mismatched) if mismatched else "sha256 only"
+    return (
+        "Stage-1 fingerprints differ. Refusing reuse and not training stage 1. "
+        f"source {source_fp.get('sha256')} current {current_fp['sha256']}. "
+        f"Different fields: {detail}"
+    )
+
+
+WAIVER_COLUMN = "ws_week_clim"
+WAIVER_MAX_ABS = 1e-12
+EXP07_FINGERPRINT = "0f9ba1e07bc61ea361ac2144caed2552c207365d572be31edd6d2e6d753f6f5a"
+EXP07_LOG = "experiments/exp_07/logs/run_20261211T233820Z_exp_07.log"
+_EXP07_LOG_LINE = (
+    re.compile(r"^.*stage1_val_predictions\.parquet max abs diff vs exp_04 = 0\.0\s*$"),
+    re.compile(r"^.*stage1_test_predictions\.parquet max abs diff vs exp_04 = 0\.0\s*$"),
+)
+
+
+def _prepared_identity(entry: dict) -> dict:
+    return {"rows": entry["rows"], "columns": entry["columns"]}
+
+
+def _fingerprint_body(fp: dict) -> dict:
+    body = {key: value for key, value in fp.items() if key not in {"sha256", "prepared"}}
+    body["prepared"] = {name: _prepared_identity(entry) for name, entry in fp.get("prepared", {}).items()}
+    return body
+
+
+def _series_bitwise_equal(left: pl.Series, right: pl.Series) -> bool:
+    if left.dtype != right.dtype or left.len() != right.len():
+        return False
+    if not left.is_null().equals(right.is_null()):
+        return False
+    if left.dtype.is_float():
+        left_bytes = np.ascontiguousarray(left.cast(pl.Float64).fill_null(0.0).to_numpy(), dtype="<f8").tobytes()
+        right_bytes = np.ascontiguousarray(right.cast(pl.Float64).fill_null(0.0).to_numpy(), dtype="<f8").tobytes()
+        return left_bytes == right_bytes
+    return left.equals(right)
+
+
+def _ws_week_clim_max_abs(left: pl.Series, right: pl.Series) -> float:
+    if left.dtype != right.dtype or not left.is_null().equals(right.is_null()):
+        raise RuntimeError("ws_week_clim dtype or null pattern differs. Stage 1 was not trained.")
+    paired = pl.DataFrame({"left": left, "right": right}).drop_nulls()
+    if paired.height == 0:
+        return 0.0
+    return float((paired.get_column("left") - paired.get_column("right")).abs().max())
+
+
+def _compare_prepared_file(current: Path, reference: Path) -> dict:
+    from src.utils import _check_read
+
+    _check_read(reference)
+    left = pl.read_parquet(current)
+    right = pl.read_parquet(reference)
+    left = left.sort(_sort_keys(left))
+    right = right.sort(_sort_keys(right))
+    if left.height != right.height or list(left.columns) != list(right.columns):
+        raise RuntimeError(
+            f"{current.name} does not match {reference} in rows or columns. Stage 1 was not trained."
+        )
+    if [str(dtype) for dtype in left.dtypes] != [str(dtype) for dtype in right.dtypes]:
+        raise RuntimeError(f"{current.name} dtypes differ from {reference}. Stage 1 was not trained.")
+    report = {
+        "rows": left.height,
+        "columns_equal": True,
+        "dtypes_equal": True,
+        "null_pattern_equal": True,
+        "bitwise_columns_except_ws_week_clim": True,
+    }
+    for name in left.columns:
+        if not left.get_column(name).is_null().equals(right.get_column(name).is_null()):
+            raise RuntimeError(f"{current.name} column {name} null pattern differs. Stage 1 was not trained.")
+        if name == WAIVER_COLUMN:
+            observed = _ws_week_clim_max_abs(left.get_column(name), right.get_column(name))
+            report["ws_week_clim_max_abs"] = observed
+            if observed > WAIVER_MAX_ABS:
+                raise RuntimeError(
+                    f"{current.name} ws_week_clim max abs diff {observed} exceeds {WAIVER_MAX_ABS}. "
+                    "Stage 1 was not trained."
+                )
+            continue
+        if not _series_bitwise_equal(left.get_column(name), right.get_column(name)):
+            raise RuntimeError(
+                f"{current.name} column {name} is not bitwise equal. Stage 1 was not trained."
+            )
+    if WAIVER_COLUMN not in left.columns:
+        raise RuntimeError(f"{current.name} has no ws_week_clim column. Stage 1 was not trained.")
+    return report
+
+
+def _parent_prepared_hash_matches(parent_id: str, stored: dict) -> bool:
+    from src.utils import _check_read
+
+    parent_prepared = REPO_ROOT / "experiments" / parent_id / "results" / "prepared"
+    for name, entry in stored.get("prepared", {}).items():
+        path = parent_prepared / name
+        _check_read(path)
+        digest = prepared_digest(path)
+        if digest["sha256"] != entry["sha256"]:
+            return False
+    return True
+
+
+def _exp07_identity_lines() -> list[str]:
+    from src.utils import _check_read
+
+    path = REPO_ROOT / EXP07_LOG
+    _check_read(path)
+    text = path.read_text(encoding="utf-8")
+    found: list[str] = []
+    for pattern in _EXP07_LOG_LINE:
+        matches = [line for line in text.splitlines() if pattern.fullmatch(line)]
+        if not matches:
+            raise RuntimeError("exp_07 prediction-identity log lines were not found. Stage 1 was not trained.")
+        found.extend(matches)
+    return found
+
+
+def _require_prepared_waiver(source_fp: dict, current_fp: dict, parent_id: str) -> dict:
+    if _fingerprint_body(source_fp) != _fingerprint_body(current_fp):
+        raise RuntimeError(
+            "Fingerprint fields other than prepared-file hashes differ. "
+            "The waiver does not apply. Stage 1 was not trained. "
+            + _fingerprint_mismatch(source_fp, current_fp)
+        )
+    compared = {}
+    parent_prepared = REPO_ROOT / "experiments" / parent_id / "results" / "prepared"
+    for name in PREPARED_FILES:
+        compared[name] = _compare_prepared_file(PREP_DIR / name, parent_prepared / name)
+    parent_matches = _parent_prepared_hash_matches(parent_id, source_fp)
+    record = {
+        "prepared_hash_waiver": True,
+        "waiver_reason": (
+            "Prepared-file content hashes differ. Every other fingerprint field matches. "
+            "Against the scientific parent's prepared files, only ws_week_clim is not bitwise equal, "
+            "and its max abs diff is within 1e-12."
+        ),
+        "waiver_tolerance_max_abs": WAIVER_MAX_ABS,
+        "waiver_column": WAIVER_COLUMN,
+        "prepared_vs_scientific_parent": compared,
+        "scientific_parent_prepared_matches_stored_fingerprint": parent_matches,
+    }
+    if source_fp.get("sha256") == EXP07_FINGERPRINT:
+        record["exp_07_prediction_identity_log"] = _exp07_identity_lines()
+    return record
+
+
 def _log_reused_model(source_id: str, cache: Path) -> None:
     import joblib
 
@@ -303,24 +479,43 @@ def reuse_stage1(source_id: str) -> None:
     checksums = _copy_new_mtime(source, CACHE_DIR)
     source_fp = json.loads((CACHE_DIR / "fingerprint.json").read_text(encoding="utf-8"))
     current_fp = build_fingerprint()
-    if source_fp.get("sha256") != current_fp["sha256"]:
-        raise RuntimeError(
-            "Stage-1 fingerprints differ. Refusing reuse and not training stage 1. "
-            f"source {source_fp.get('sha256')} current {current_fp['sha256']}"
-        )
+    from src.config import PARENT, STAGE1_PREPARED_HASH_WAIVER
+
+    fingerprint_match = source_fp.get("sha256") == current_fp["sha256"]
+    waiver = None
+    if not fingerprint_match:
+        if not STAGE1_PREPARED_HASH_WAIVER:
+            raise RuntimeError(_fingerprint_mismatch(source_fp, current_fp))
+        if not PARENT:
+            raise RuntimeError("Stage-1 reuse requires a scientific parent. Stage 1 was not trained.")
+        waiver = _require_prepared_waiver(source_fp, current_fp, PARENT)
     _install_cached_model(CACHE_DIR)
     _publish_cached_available(CACHE_DIR)
-    diffs = _assert_reuse(source_id, CACHE_DIR)
+    source_diffs = _assert_reuse(source_id, CACHE_DIR)
+    if not PARENT:
+        raise RuntimeError("Stage-1 reuse requires a scientific parent. Stage 1 was not trained.")
+    parent_diffs = _assert_scientific_parent(PARENT, CACHE_DIR)
     record = {
-        "source": source_id,
+        "scientific_parent": PARENT,
+        "cache_source": source_id,
         "source_fingerprint": source_fp.get("sha256"),
         "current_fingerprint": current_fp["sha256"],
-        "prediction_max_abs_diff": diffs,
+        "fingerprint_match": fingerprint_match,
+        "prediction_max_abs_diff_vs_cache_source": source_diffs,
+        "prediction_max_abs_diff_vs_scientific_parent": parent_diffs,
         "file_sha256": checksums,
     }
+    if waiver is not None:
+        record.update(waiver)
     (RESULTS_DIR / "stage1_reuse.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
     _log_reused_model(source_id, CACHE_DIR)
-    log.info("reused stage 1 from %s fingerprint %s", source_id, source_fp.get("sha256"))
+    log.info(
+        "reused stage 1 from cache %s parent %s fingerprint %s parent diffs %s",
+        source_id,
+        PARENT,
+        source_fp.get("sha256"),
+        parent_diffs,
+    )
 
 
 def _assignment_value(node: ast.AST, values: dict):

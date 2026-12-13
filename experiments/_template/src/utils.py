@@ -144,7 +144,7 @@ def _is_archive_path(path: Path) -> bool:
 
 
 def _allowed_stage1_reuse_read(path: Path) -> bool:
-    """The source stage-1 cache, and that source's val/test prediction files. Nothing else."""
+    """The cache source, and the scientific parent's stage-1 prediction files. Nothing else."""
     try:
         from src.config import PARENT, STAGE1_REUSE_FROM
     except ImportError:
@@ -163,9 +163,17 @@ def _allowed_stage1_reuse_read(path: Path) -> bool:
             return True
         if path == source_results / "metrics.json":
             return True
-    elif PARENT:
+    if PARENT:
         parent_results = (experiments / PARENT / "results").resolve()
         if path.parent == parent_results and path.name in prediction_names:
+            return True
+        try:
+            from src.config import STAGE1_PREPARED_HASH_WAIVER
+        except ImportError:
+            STAGE1_PREPARED_HASH_WAIVER = False
+        prepared = parent_results / "prepared"
+        waiver_files = {"stage1_train.parquet", "stage1_val.parquet", "features.parquet"}
+        if STAGE1_PREPARED_HASH_WAIVER and path.parent == prepared and path.name in waiver_files:
             return True
     return False
 

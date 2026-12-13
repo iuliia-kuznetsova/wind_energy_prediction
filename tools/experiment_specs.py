@@ -483,23 +483,20 @@ SPECS: dict[str, dict] = {
         "notes": "exp_07 was rejected. Parent is exp_04. Stage-2 loss stays RMSE. Not created yet.",
     },
     "exp_09": {
-        "parent": "exp_08",
+        "parent": "exp_04",
         "title": "Binary stopped-or-derated classifier",
         "assigns": {
             "EXPERIMENT_ID": '"exp_09"',
-            "PARENT": '"exp_08"',
-            "STAGE1_REUSE_FROM": '"exp_08"',
+            "PARENT": '"exp_04"',
+            "STAGE1_REUSE_FROM": '"exp_07"',
+            "STAGE1_PREPARED_HASH_WAIVER": "True",
             "USE_OUTAGE_CLF": "True",
             "OUTAGE_MODE": '"binary"',
             "STATUS": '"PENDING"',
         },
-        "nested": {
-            "CATBOOST_PARAMS_STAGE1": {"depth": "5"},
-            "CATBOOST_PARAMS_STAGE2": {"loss_function": '"RMSE"', "depth": "6"},
-        },
         "allowed": ["config_exp_09.py"],
         "declared_changes": ["USE_OUTAGE_CLF"],
-        "notes": "Not created yet. Reuse the parent stage-1 cache. Stop if that parent was not accepted.",
+        "notes": "exp_08 was skipped below the stage-1 bar. Parent is exp_04. Cache source is exp_07, not a parent. Stage-1 parameters stay exp_04. Stage 2 stays RMSE.",
     },
     "exp_10": {
         "parent": "exp_09",
@@ -642,4 +639,5 @@ LADDER_ORDER = [
     "exp_05",
     "exp_06",
     "exp_07",
+    "exp_09",
 ]

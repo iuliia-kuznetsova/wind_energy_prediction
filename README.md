@@ -301,4 +301,13 @@ git checkout -b new_name_of_the_branch
 | Switch to main | `git checkout main` |
 | Delete local branch | `git branch -d branch-name` |
 
-If something goes wrong, don't force anything or delete files. Send the error text in the slack chat, and we'll fix it together.
+## MLFlow UI
+
+To run MLFlow correctly:
+```bash
+Get-NetTCPConnection -LocalPort 5000 -State Listen -ErrorAction SilentlyContinue |
+  ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+
+Set-Location "C:\Users\iulii\Documents\Pet Projects\wind_energy_prediction\wind_energy_prediction"
+.\tools\mlflow_ui.ps1
+```
