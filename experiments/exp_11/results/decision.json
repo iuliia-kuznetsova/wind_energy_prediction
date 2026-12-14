@@ -1,0 +1,55 @@
+{
+  "child": "exp_11",
+  "parent": "exp_09",
+  "val_mae_child": 36.9093,
+  "val_mae_parent": 36.7321,
+  "test_mae_child": 34.954,
+  "test_mae_parent": 34.7608,
+  "val_improve_kw": -0.1772,
+  "test_delta_kw": 0.1932,
+  "rule_status": "REJECTED",
+  "status": "REJECTED",
+  "note": "val MAE change -0.1772 kW (positive = child better)",
+  "parent_decision": "pending_user",
+  "parent_promoted_by_tool": false,
+  "slice_bootstrap": "not_supported",
+  "slices": {
+    "val": {
+      "delivered": {
+        "rows": 314308,
+        "mae": 36.9093
+      },
+      "stopped": {
+        "child_rows": 6476,
+        "parent_rows": 6476,
+        "child_mae": 22.7137,
+        "parent_mae": 14.9529
+      },
+      "derated": {
+        "child_rows": 217,
+        "parent_rows": 217,
+        "child_mae": 499.5447,
+        "parent_mae": 441.2559
+      }
+    },
+    "test": {
+      "delivered": {
+        "rows": 52604,
+        "mae": 34.954
+      },
+      "stopped": {
+        "child_rows": 379,
+        "parent_rows": 379,
+        "child_mae": 88.5279,
+        "parent_mae": 76.7091
+      },
+      "derated": {
+        "child_rows": 44,
+        "parent_rows": 44,
+        "child_mae": 562.832,
+        "parent_mae": 549.1848
+      }
+    }
+  },
+  "acceptance_rule": "RULE_STATUS uses a validation delivered-MAE improvement of >= 0.15 kW and the inconsistency checks. No 0.3 kW clause. The 0.15 kW rule is the reported status, not an automatic parent gate. The parent of the next step changes only when the user says so."
+}

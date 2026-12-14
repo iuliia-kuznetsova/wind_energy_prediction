@@ -193,6 +193,25 @@ def _run_classifiers() -> None:
         _step("STEP 8b", run_derate())
 
 
+def _copy_waiver_prepared() -> None:
+    """Copy the parent's stage-1 prepared files when this run has not built them."""
+    from src.config import PARENT, STAGE1_PREPARED_HASH_WAIVER
+    from src.utils import _check_read
+
+    if not (STAGE1_PREPARED_HASH_WAIVER and PARENT):
+        return
+    parent_prepared = REPO_ROOT / "experiments" / PARENT / "results" / "prepared"
+    PREP_DIR.mkdir(parents=True, exist_ok=True)
+    for name in ("stage1_train.parquet", "stage1_val.parquet", "features.parquet"):
+        dest = PREP_DIR / name
+        if dest.exists():
+            continue
+        source = parent_prepared / name
+        _check_read(source)
+        shutil.copyfile(source, dest)
+        log.info("copied %s from %s for the stage-1 prepared-hash waiver", name, PARENT)
+
+
 def run_model_chain(args: argparse.Namespace, *, skip_stage1_fit: bool) -> None:
     from src.config import STAGE1_REUSE_FROM
 
@@ -227,7 +246,9 @@ def run_model_chain(args: argparse.Namespace, *, skip_stage1_fit: bool) -> None:
         log.info("STEP 6: Feature engineering for stage 2")
         _step("STEP 6", run_features_stage2())
 
-    if args.skip_split_stage2:
+    from src.config import STAGE2_TABLES_FROM_PARENT
+
+    if args.skip_split_stage2 or STAGE2_TABLES_FROM_PARENT:
         log.info("STEP 7: Skipping stage 2 split")
     else:
         log.info("STEP 7: Splitting stage 2")
@@ -277,6 +298,7 @@ def _presets(args: argparse.Namespace) -> list[str | None]:
 def run_full_pipeline(args: argparse.Namespace) -> None:
     log.info("STEP 1: Setting up directories")
     prepare_run_dirs()
+    _copy_waiver_prepared()
     log.info("STEP 1 DONE")
     if NESO_SWEEP or NESO_PRESET != "none":
         from src.neso_demand import coverage_2016_2017

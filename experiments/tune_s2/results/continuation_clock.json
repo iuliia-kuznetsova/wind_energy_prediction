@@ -1,0 +1,8 @@
+{
+  "started_unix": 1797199894.5913026,
+  "limit_seconds": 14400,
+  "early_stop_checked": true,
+  "early_stop_improvement_kw": 0.0,
+  "ended_reason": "0.05 kW early stop",
+  "best_before_new_trials": 36.3742
+}

@@ -1,0 +1,18 @@
+{
+  "trial": 2,
+  "validation_delivered_mae": 36.3742,
+  "validation_rows": 314308,
+  "params": {
+    "depth": 4,
+    "learning_rate": 0.05934850914813896,
+    "l2_leaf_reg": 1.218418650222176,
+    "random_strength": 5.3994844097874335
+  },
+  "iterations_cap": 2000,
+  "iterations_cap_note": "Trials 1 and 2 ran with a 2000 iteration cap. Further trials use 4000.",
+  "best_iteration": 1999,
+  "fit_seconds": 683.3489285000105,
+  "model_path": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\tune_s2\\results\\trial_models\\trial_002.joblib",
+  "selected_by": "validation delivered MAE only",
+  "test_used_for_selection": false
+}

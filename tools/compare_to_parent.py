@@ -83,6 +83,25 @@ def _delivered_mae(metrics: dict, split: str) -> float:
     return float(metrics[split]["delivered_power"]["mae"])
 
 
+def _slice_summary(child: dict, parent: dict) -> dict:
+    """Point MAE and row counts. The forecast files have no state column, so these slices are not bootstrapped."""
+    summary = {}
+    for split in ("val", "test"):
+        summary[split] = {}
+        delivered = child[split]["delivered_power"]
+        summary[split]["delivered"] = {"rows": delivered.get("rows"), "mae": delivered.get("mae")}
+        for key in ("stopped", "derated"):
+            child_block = child[split].get(key) or {}
+            parent_block = parent[split].get(key) or {}
+            summary[split][key] = {
+                "child_rows": child_block.get("rows"),
+                "parent_rows": parent_block.get("rows"),
+                "child_mae": child_block.get("mae"),
+                "parent_mae": parent_block.get("mae"),
+            }
+    return summary
+
+
 def _slice_mae(metrics: dict, split: str, key: str) -> float | None:
     block = metrics[split].get(key) or metrics[split].get("delivered_power", {}).get(key)
     if isinstance(block, dict) and "mae" in block:
@@ -152,11 +171,18 @@ def decide(child_id: str, parent_id: str | None) -> dict:
         "test_mae_parent": test_parent,
         "val_improve_kw": round(val_improve, 6),
         "test_delta_kw": round(test_delta, 6),
+        "rule_status": status,
         "status": status,
         "note": note,
+        "parent_decision": "pending_user",
+        "parent_promoted_by_tool": False,
+        "slice_bootstrap": "not_supported",
+        "slices": _slice_summary(child_metrics, parent_metrics),
         "acceptance_rule": (
-            f"ACCEPTED iff val delivered MAE improves by >= {MAE_IMPROVE} kW. "
-            "No 0.3 kW clause. Test is reporting only except INCONSISTENT."
+            f"RULE_STATUS uses a validation delivered-MAE improvement of >= {MAE_IMPROVE} kW "
+            "and the inconsistency checks. No 0.3 kW clause. "
+            "The 0.15 kW rule is the reported status, not an automatic parent gate. "
+            "The parent of the next step changes only when the user says so."
         ),
     }
     dest = ROOT / "experiments" / child_id / "results"

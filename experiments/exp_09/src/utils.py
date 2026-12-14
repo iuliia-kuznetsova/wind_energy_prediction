@@ -175,6 +175,25 @@ def _allowed_stage1_reuse_read(path: Path) -> bool:
         waiver_files = {"stage1_train.parquet", "stage1_val.parquet", "features.parquet"}
         if STAGE1_PREPARED_HASH_WAIVER and path.parent == prepared and path.name in waiver_files:
             return True
+        try:
+            from src.config import STAGE2_TABLES_FROM_PARENT
+        except ImportError:
+            STAGE2_TABLES_FROM_PARENT = False
+        stage2_tables = {"stage2_train.parquet", "stage2_val.parquet", "stage2_test.parquet"}
+        if STAGE2_TABLES_FROM_PARENT and path.parent == prepared and path.name in stage2_tables:
+            return True
+        try:
+            from src.config import EXPERIMENT_ID, STAGE2_VAL_FORECAST_FROM_PARENT
+        except ImportError:
+            EXPERIMENT_ID = None
+            STAGE2_VAL_FORECAST_FROM_PARENT = False
+        forecast_val = (experiments / "exp_09" / "results" / "forecast_val.parquet").resolve()
+        if (
+            STAGE2_VAL_FORECAST_FROM_PARENT
+            and EXPERIMENT_ID == "tune_s2"
+            and path == forecast_val
+        ):
+            return True
     return False
 
 

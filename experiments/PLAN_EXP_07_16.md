@@ -1,5 +1,7 @@
 # Plan: ladder v2 exp_07 … exp_16
 
+Parent rule from 2026-12-13: after a finished experiment, write `RULE_STATUS` from the 0.15 kW rule and stop. The parent of the next step changes only when the user says so. The rule is the reported status, not an automatic gate. This supersedes the sentence below that says `NO_MEANINGFUL_DIFFERENCE` continues without asking. The numbering from exp_10 onward in this file is replaced by the unapplied ladder in `PLAN_TUNE_S2.md`.
+
 Phase A only. This revision applies the seven approved amendments below. No experiment code, no runs, no `ladder_state.json` edit, no commit, until this revision is approved.
 
 Approved in this revision:

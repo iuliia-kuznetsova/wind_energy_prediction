@@ -1,0 +1,60 @@
+{
+  "scientific_parent": "exp_09",
+  "cache_source": "exp_09",
+  "source_fingerprint": "0f9ba1e07bc61ea361ac2144caed2552c207365d572be31edd6d2e6d753f6f5a",
+  "current_fingerprint": "125577006641c14205d90ce9951535c51b147875d9e46ca06094867143625498",
+  "fingerprint_match": false,
+  "prediction_max_abs_diff_vs_cache_source": {
+    "val": 0.0,
+    "test": 0.0
+  },
+  "prediction_max_abs_diff_vs_scientific_parent": {
+    "val": 0.0,
+    "test": 0.0
+  },
+  "file_sha256": {
+    "fingerprint.json": "b30623850728ab7816807a6cc97f300e51c16c1c3e45dc324173d0c32a0964ac",
+    "model_report_stage1.json": "416acef5184dcdf58988670dfabd282eca9c09dc4366f9babb707e6a69888291",
+    "power_available.parquet": "cfc557ef5eea97ea64165e9ebfd267a9384f83c086ea04d605f8536b4e49390b",
+    "power_available_raw.parquet": "cfc557ef5eea97ea64165e9ebfd267a9384f83c086ea04d605f8536b4e49390b",
+    "stage1_model.cbm": "184d5346e2bc9d05be3966c65eba2089514502693e1b46cd252035bfc5777d6c",
+    "stage1_model.joblib": "d99eccfd8e551b2e13608fac64d93e15c474284b029a9655149ada71309bb15c",
+    "stage1_test_predictions.parquet": "afb2670eceb43d7a1ec2a8affaf4587716eff1bd5e1620c002d12ec63da101a6",
+    "stage1_val_predictions.parquet": "04f1fb0c2d8e2be858ebd802cad71abf0d6289a1849a79871bcafc8bab81aece"
+  },
+  "prepared_hash_waiver": true,
+  "waiver_reason": "Prepared-file content hashes differ. Every other fingerprint field matches. Against the scientific parent's prepared files, only ws_week_clim is not bitwise equal, and its max abs diff is within 1e-12.",
+  "waiver_tolerance_max_abs": 1e-12,
+  "waiver_column": "ws_week_clim",
+  "prepared_vs_scientific_parent": {
+    "stage1_train.parquet": {
+      "rows": 1671694,
+      "columns_equal": true,
+      "dtypes_equal": true,
+      "null_pattern_equal": true,
+      "bitwise_columns_except_ws_week_clim": true,
+      "ws_week_clim_max_abs": 0.0
+    },
+    "stage1_val.parquet": {
+      "rows": 218426,
+      "columns_equal": true,
+      "dtypes_equal": true,
+      "null_pattern_equal": true,
+      "bitwise_columns_except_ws_week_clim": true,
+      "ws_week_clim_max_abs": 0.0
+    },
+    "features.parquet": {
+      "rows": 2839104,
+      "columns_equal": true,
+      "dtypes_equal": true,
+      "null_pattern_equal": true,
+      "bitwise_columns_except_ws_week_clim": true,
+      "ws_week_clim_max_abs": 0.0
+    }
+  },
+  "scientific_parent_prepared_matches_stored_fingerprint": false,
+  "exp_07_prediction_identity_log": [
+    "[2026-12-12 01:16:01,554] [INFO] stage1_cache: stage1_val_predictions.parquet max abs diff vs exp_04 = 0.0",
+    "[2026-12-12 01:16:01,640] [INFO] stage1_cache: stage1_test_predictions.parquet max abs diff vs exp_04 = 0.0"
+  ]
+}

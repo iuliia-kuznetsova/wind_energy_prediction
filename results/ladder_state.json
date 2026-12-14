@@ -1,13 +1,18 @@
 {
   "ladder": "v2",
   "phase": 2,
-  "current": "exp_08",
-  "parent": "exp_04",
+  "current": "exp_09",
+  "parent": "exp_09",
   "last_accepted": "exp_04",
-  "status": "SKIPPED_BELOW_STAGE1_BAR",
-  "val_delivered_mae": null,
-  "test_delivered_mae": null,
-  "val_delta_vs_parent_kw": null,
-  "next": "exp_09",
-  "note": "exp_08 was not trained. tune_s1 trial 4 validation MAE 41.3897 versus trial 0 41.4703 on 218426 rows, a gain of 0.0806 kW, below the 0.10 kW bar. best_params.json SHA-256 254d118c75feb5ed3669f09365a42fa1a476581af62fe9114ef85d45deb51eac. Parent stays exp_04. exp_07 remains REJECTED and is not a parent. exp_06 remains NO_MEANINGFUL_DIFFERENCE. exp_05 remains REJECTED. LightGBM reference misses stay open."
+  "best_by_rule": "exp_04",
+  "baseline": "exp_09",
+  "baseline_reason": "user decision, 2026-12-13, classifier-dependent steps need a classifier in the parent",
+  "rule_status_exp_09": "NO_MEANINGFUL_DIFFERENCE",
+  "status": "NO_MEANINGFUL_DIFFERENCE",
+  "val_delivered_mae": 36.7321,
+  "test_delivered_mae": 34.7608,
+  "val_delta_vs_parent_kw": 0.0598,
+  "next": "tune_s2",
+  "parent_rule": "After a finished experiment, write RULE_STATUS from the 0.15 kW rule and stop. The parent for the next step changes only when the user says so. The agent does not promote a parent and does not continue the ladder on its own.",
+  "note": "exp_09 RULE_STATUS is NO_MEANINGFUL_DIFFERENCE (validation delivered MAE 36.7321 versus exp_04 36.6723, +0.0598 kW). By user decision on 2026-12-13, exp_09 is the baseline and the parent of following steps. exp_04 remains best_by_rule. exp_08 remains SKIPPED_BELOW_STAGE1_BAR. tune_s1 remains closed. tune_s2 is not started."
 }

@@ -1,5 +1,7 @@
 # Addendum: prepared-hash waiver for exp_09
 
+Parent rule from 2026-12-13: after a finished experiment, write `RULE_STATUS` from the 0.15 kW rule and stop. The parent of the next step changes only when the user says so. The rule is the reported status, not an automatic gate.
+
 Approved with four fixes, then applied. `experiments/exp_07/` and the frozen template folders stay unmodified. tune_s2 is not generated.
 
 1. The exp_07 log check matches whole lines with `= 0\.0\s*$` and requires at least one match for each of the validation and test prediction files.

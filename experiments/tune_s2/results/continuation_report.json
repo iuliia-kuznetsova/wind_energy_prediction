@@ -1,0 +1,57 @@
+{
+  "study": "tune_s2_r2",
+  "fresh_study": true,
+  "fresh_study_reason": "Trial 1 depth 7 is outside the new depth range 3 to 6. Optuna drops a parameter from the joint search when completed trials used a different distribution.",
+  "pilot_database_kept": "experiments/tune_s2/results/optuna_stage2.db",
+  "ended_by": "0.05 kW early stop",
+  "iterations_cap": 4000,
+  "iterations_cap_note": "Trials 1 and 2 ran with a 2000 iteration cap. Further trials use 4000.",
+  "best_trial": 2,
+  "best_validation_mae": 36.3742,
+  "half_year": {
+    "trial0_jan_jun": 39.3154,
+    "trial0_jul_dec": 34.1876,
+    "best_trial": 2,
+    "best_jan_jun": 38.6052,
+    "best_jul_dec": 34.1766,
+    "beats_trial0_both_halves": true,
+    "robust": true
+  },
+  "top5_test": [
+    {
+      "trial": 2,
+      "validation_mae": 36.3742,
+      "test_mae": 34.943,
+      "test_rows": 52604,
+      "refit": false
+    },
+    {
+      "trial": 3,
+      "validation_mae": 36.4807,
+      "test_mae": 34.943,
+      "test_rows": 52604,
+      "refit": false
+    },
+    {
+      "trial": 7,
+      "validation_mae": 36.6244,
+      "test_mae": 35.1811,
+      "test_rows": 52604,
+      "refit": false
+    },
+    {
+      "trial": 5,
+      "validation_mae": 36.7858,
+      "test_mae": 35.2526,
+      "test_rows": 52604,
+      "refit": false
+    },
+    {
+      "trial": 6,
+      "validation_mae": 36.934,
+      "test_mae": 35.2295,
+      "test_rows": 52604,
+      "refit": false
+    }
+  ]
+}

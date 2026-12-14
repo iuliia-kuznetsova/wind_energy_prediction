@@ -24,7 +24,9 @@ Files: `results/legacy_reference.json`, `results/ladder_reference.json`. The **f
 
 Original-split E01–E15 numbers below are appendix material. Do not mix them with the expanded ladder.
 
-**Acceptance criteria (expanded ladder).** Select on validation delivered MAE. Keep a change only if validation MAE improves by at least **0.15 kW**. NESO presets: the richer set must beat the simpler one by more than 0.15 kW. Gated correction: same 0.15 kW rule (no 0.3 kW clause). Test (turbine 2, 2024) is for reporting only. If validation improves but test worsens materially, do not promote. Validation MAE is **not comparable** between the original split (turbine 4 and 2016–2017 excluded) and the expanded split (all turbines, 2016–2022 / 2023).
+**Acceptance criteria (expanded ladder).** Select on validation delivered MAE. The reported status is an improvement of at least **0.15 kW**. NESO presets: the richer set must beat the simpler one by more than 0.15 kW. Gated correction: same 0.15 kW rule (no 0.3 kW clause). Test (turbine 2, 2024) is for reporting only. If validation improves but test worsens materially, the status is `INCONSISTENT`. Validation MAE is **not comparable** between the original split (turbine 4 and 2016–2017 excluded) and the expanded split (all turbines, 2016–2022 / 2023).
+
+**Parent decision (from 2026-12-13).** After every finished experiment, compute `RULE_STATUS` with that 0.15 kW rule (`ACCEPTED`, `NO_MEANINGFUL_DIFFERENCE`, `REJECTED`, `INCONSISTENT`, or a collapse flag) and stop. The parent of the next step changes only when the user says so. The 0.15 kW rule is the reported status. It is not an automatic gate, and the agent does not promote a parent or continue the ladder on its own.
 
 ## Appendix: original-split E01–E15
 

@@ -1,0 +1,40 @@
+{
+  "tables": [
+    {
+      "file": "stage2_train.parquet",
+      "source": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\exp_09\\results\\prepared\\stage2_train.parquet",
+      "copy": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\tune_s2\\results\\prepared\\stage2_train.parquet",
+      "bytes": 341344258,
+      "sha256": "d26ab984a4231ec880762d0e2478bc0b276ba6fdab7e2012cf95877421d882f8",
+      "copy_sha256": "d26ab984a4231ec880762d0e2478bc0b276ba6fdab7e2012cf95877421d882f8",
+      "match": true
+    },
+    {
+      "file": "stage2_val.parquet",
+      "source": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\exp_09\\results\\prepared\\stage2_val.parquet",
+      "copy": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\tune_s2\\results\\prepared\\stage2_val.parquet",
+      "bytes": 53377849,
+      "sha256": "ee664e27604f4af5951ad6f579234e1b922eb0c26670acc0a2530a1c1ee5707e",
+      "copy_sha256": "ee664e27604f4af5951ad6f579234e1b922eb0c26670acc0a2530a1c1ee5707e",
+      "match": true
+    },
+    {
+      "file": "stage2_test.parquet",
+      "source": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\exp_09\\results\\prepared\\stage2_test.parquet",
+      "copy": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\tune_s2\\results\\prepared\\stage2_test.parquet",
+      "bytes": 9140257,
+      "sha256": "8484514e1883012f253bcc11c9ec180e0174432497de41b136ba145cff25eae7",
+      "copy_sha256": "8484514e1883012f253bcc11c9ec180e0174432497de41b136ba145cff25eae7",
+      "match": true
+    }
+  ],
+  "forecast_val": {
+    "file": "forecast_val.parquet",
+    "source": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\exp_09\\results\\forecast_val.parquet",
+    "copy": "C:\\Users\\iulii\\Documents\\Pet Projects\\wind_energy_prediction\\wind_energy_prediction\\experiments\\tune_s2\\results\\forecast_val.parquet",
+    "bytes": 13678390,
+    "sha256": "43083d0ba2a32a1170e5c3fc308e9be6dd37a0c8e184592d71208cef242c5935",
+    "copy_sha256": "43083d0ba2a32a1170e5c3fc308e9be6dd37a0c8e184592d71208cef242c5935",
+    "match": true
+  }
+}

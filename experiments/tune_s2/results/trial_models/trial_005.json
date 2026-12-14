@@ -1,0 +1,54 @@
+{
+  "trial_number": 5,
+  "requested_params": {
+    "loss_function": "RMSE",
+    "iterations": 4000,
+    "learning_rate": 0.13688020547965052,
+    "depth": 3,
+    "l2_leaf_reg": 1.5169450418951271,
+    "random_strength": 1.038612030724209,
+    "border_count": 254,
+    "random_seed": 42,
+    "grow_policy": "SymmetricTree",
+    "od_type": "Iter",
+    "od_wait": 100,
+    "verbose": 100,
+    "allow_writing_files": false,
+    "thread_count": 8
+  },
+  "best_iteration": 842,
+  "tree_count": 843,
+  "iterations_built": 944,
+  "fit_seconds": 237.89241670000774,
+  "validation_mae": 36.7858,
+  "validation_rows": 314308,
+  "model_bytes": 3046504,
+  "halves": {
+    "jan_jun": {
+      "rows": 155966,
+      "mae": 39.0829,
+      "rmse": 71.8211,
+      "bias": 6.2529,
+      "mae_unrounded": 39.08289016195579
+    },
+    "jul_dec": {
+      "rows": 158342,
+      "mae": 34.5232,
+      "rmse": 56.7116,
+      "bias": 1.2297,
+      "mae_unrounded": 34.523166310034796
+    }
+  },
+  "power": {
+    "power_plan_start": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced)",
+    "power_plan_end": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced)",
+    "ac_line_start": "online",
+    "ac_line_end": "online",
+    "cpu_mhz_samples": 12,
+    "cpu_mhz_min": 1154.0,
+    "cpu_mhz_median": 1154.0,
+    "cpu_mhz_max": 1154.0,
+    "cpu_read_error": null
+  },
+  "seconds_per_100_iterations": 25.200467870763532
+}

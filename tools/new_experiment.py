@@ -40,6 +40,13 @@ def _apply_nested(text: str, nested: dict[str, dict[str, str]]) -> str:
             raise RuntimeError(f"Could not find end of {block_name}")
         block = text[start:end]
         for key, value in fields.items():
+            if value is None:
+                pattern = rf'\n    "{re.escape(key)}":\s*.*,'
+                updated, n = re.subn(pattern, "", block, count=1)
+                if n != 1:
+                    raise RuntimeError(f"Could not remove {block_name}[{key}] (matches={n})")
+                block = updated
+                continue
             pattern = rf'("{re.escape(key)}":\s*).*,'
             updated, n = re.subn(pattern, rf"\g<1>{value},", block, count=1)
             if n != 1:

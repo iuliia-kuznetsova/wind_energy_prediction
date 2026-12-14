@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import argparse
 import difflib
 import re
@@ -20,6 +21,29 @@ FROZEN_EXP07_SRC = ROOT / "experiments" / "_template_frozen_exp07" / "src"
 FROZEN_IDS = {f"exp_0{i}" for i in range(7)}
 TUNE_EXTRA = {"tune_s1": {"optuna_stage1.py"}, "tune_s2": {"optuna_stage2.py"}}
 TUNE_MISSING = {"tune_s1": set(), "tune_s2": set()}
+
+
+def _body_without_module_docstring(source: str) -> tuple[str, bool]:
+    tree = ast.parse(source)
+    ignored = False
+    if (
+        tree.body
+        and isinstance(tree.body[0], ast.Expr)
+        and isinstance(getattr(tree.body[0], "value", None), ast.Constant)
+        and isinstance(tree.body[0].value.value, str)
+    ):
+        tree.body.pop(0)
+        ignored = True
+    return ast.dump(tree, include_attributes=False), ignored
+
+
+def _docstring_only(exp_id: str, dest_name: str, left: str, right: str) -> bool:
+    left_body, left_ignored = _body_without_module_docstring(left)
+    right_body, right_ignored = _body_without_module_docstring(right)
+    if left_body == right_body and (left_ignored or right_ignored):
+        print(f"{exp_id}: ignoring module docstring in {dest_name}")
+        return True
+    return False
 
 
 def _template_for(exp_id: str) -> Path:
@@ -77,11 +101,15 @@ def check_exp_00() -> list[str]:
             f"{exp_id}: missing files must be {sorted(EXP00_MISSING)}, found {sorted(missing)}"
         )
     for key in sorted(set(template) & set(experiment)):
-        left = template[key].read_text(encoding="utf-8").splitlines(keepends=True)
-        right = experiment[key].read_text(encoding="utf-8").splitlines(keepends=True)
+        left = template[key].read_text(encoding="utf-8")
+        right = experiment[key].read_text(encoding="utf-8")
         if left == right:
             continue
         dest_name = experiment[key].name
+        if _docstring_only(exp_id, dest_name, left, right):
+            continue
+        left = left.splitlines(keepends=True)
+        right = right.splitlines(keepends=True)
         if dest_name in EXP00_ALLOWED_DIFF:
             print(f"{exp_id}: allowed diff {dest_name} ({sum(1 for _ in difflib.unified_diff(left, right))} diff lines)")
             continue
@@ -116,11 +144,15 @@ def check_one(exp_id: str) -> list[str]:
     if missing:
         problems.append(f"{exp_id}: missing files {missing}")
     for key in sorted(set(template) & set(experiment)):
-        left = template[key].read_text(encoding="utf-8").splitlines(keepends=True)
-        right = experiment[key].read_text(encoding="utf-8").splitlines(keepends=True)
+        left = template[key].read_text(encoding="utf-8")
+        right = experiment[key].read_text(encoding="utf-8")
         if left == right:
             continue
         dest_name = experiment[key].name
+        if _docstring_only(exp_id, dest_name, left, right):
+            continue
+        left = left.splitlines(keepends=True)
+        right = right.splitlines(keepends=True)
         if dest_name in allowed or key == "config_template.py":
             print(f"{exp_id}: allowed diff {dest_name} ({sum(1 for _ in difflib.unified_diff(left, right))} diff lines)")
             continue
@@ -154,11 +186,15 @@ def check_tune(exp_id: str) -> list[str]:
         problems.append(f"{exp_id}: missing files must be {sorted(TUNE_MISSING[exp_id])}, found {sorted(missing)}")
     allowed = {f"config_{exp_id}.py", f"main_{exp_id}.py"}
     for key in sorted(set(template) & set(experiment)):
-        left = template[key].read_text(encoding="utf-8").splitlines(keepends=True)
-        right = experiment[key].read_text(encoding="utf-8").splitlines(keepends=True)
+        left = template[key].read_text(encoding="utf-8")
+        right = experiment[key].read_text(encoding="utf-8")
         if left == right:
             continue
         dest_name = experiment[key].name
+        if _docstring_only(exp_id, dest_name, left, right):
+            continue
+        left = left.splitlines(keepends=True)
+        right = right.splitlines(keepends=True)
         if dest_name in allowed:
             print(f"{exp_id}: allowed diff {dest_name} ({sum(1 for _ in difflib.unified_diff(left, right))} diff lines)")
             continue

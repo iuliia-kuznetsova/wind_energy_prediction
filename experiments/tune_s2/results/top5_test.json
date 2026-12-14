@@ -1,0 +1,40 @@
+{
+  "scores": [
+    {
+      "trial": 2,
+      "validation_mae": 36.3742,
+      "test_mae": 34.943,
+      "test_rows": 52604,
+      "refit": false
+    },
+    {
+      "trial": 3,
+      "validation_mae": 36.4807,
+      "test_mae": 34.943,
+      "test_rows": 52604,
+      "refit": false
+    },
+    {
+      "trial": 7,
+      "validation_mae": 36.6244,
+      "test_mae": 35.1811,
+      "test_rows": 52604,
+      "refit": false
+    },
+    {
+      "trial": 5,
+      "validation_mae": 36.7858,
+      "test_mae": 35.2526,
+      "test_rows": 52604,
+      "refit": false
+    },
+    {
+      "trial": 6,
+      "validation_mae": 36.934,
+      "test_mae": 35.2295,
+      "test_rows": 52604,
+      "refit": false
+    }
+  ],
+  "selection_unchanged": true
+}

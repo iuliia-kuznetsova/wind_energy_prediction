@@ -1,5 +1,7 @@
 # Plan: exp_09 only
 
+Parent rule from 2026-12-13: after a finished experiment, write `RULE_STATUS` from the 0.15 kW rule and stop. The parent of the next step changes only when the user says so. exp_09's `RULE_STATUS` is `NO_MEANINGFUL_DIFFERENCE`. By user decision on 2026-12-13, exp_09 is the baseline and the parent of following steps. That decision does not write `ACCEPTED` for exp_09. exp_04 remains best by the rule.
+
 Phase A. This file does not authorize code, a run, a `ladder_state.json` edit, a commit, or a deletion. exp_08 is not generated and is not trained. tune_s2 is not started.
 
 ## 1. State that was read

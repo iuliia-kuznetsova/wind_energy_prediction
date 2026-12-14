@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -41,14 +42,32 @@ from src.modelling_s1 import _model_fit_info, categorical_features, fit_regresso
 
 log = logging.getLogger("modelling_stage2")
 
-from src.paths import ROOT, MODELS_DIR
+from src.paths import ROOT, MODELS_DIR, REPO_ROOT
 MODEL_PATH = MODELS_DIR / "stage2_model.joblib"
 CBM_PATH = MODELS_DIR / "stage2_model.cbm"
 TARGET = "availability_correction"
 
 
+def _copy_parent_stage2_tables() -> None:
+    from src.config import PARENT, STAGE2_TABLES_FROM_PARENT
+    from src.utils import _check_read
+
+    if not STAGE2_TABLES_FROM_PARENT:
+        return
+    if not PARENT:
+        raise RuntimeError("STAGE2_TABLES_FROM_PARENT requires a parent. Stage 2 was not trained.")
+    parent_prepared = REPO_ROOT / "experiments" / PARENT / "results" / "prepared"
+    PREP_DIR.mkdir(parents=True, exist_ok=True)
+    for name in ("stage2_train.parquet", "stage2_val.parquet", "stage2_test.parquet"):
+        source = parent_prepared / name
+        _check_read(source)
+        shutil.copyfile(source, PREP_DIR / name)
+        log.info("copied %s from %s", name, PARENT)
+
+
 def run() -> int:
     setup_logging("modelling_stage2")
+    _copy_parent_stage2_tables()
     if SETTINGS.gated_correction:
         from src.gated_stage2 import run as run_gated
 

@@ -1,0 +1,58 @@
+{
+  "child": "exp_09",
+  "parent": "exp_04",
+  "val_mae_child": 36.7321,
+  "val_mae_parent": 36.6723,
+  "test_mae_child": 34.7608,
+  "test_mae_parent": 35.007,
+  "val_improve_kw": -0.0598,
+  "test_delta_kw": -0.2462,
+  "rule_status": "NO_MEANINGFUL_DIFFERENCE",
+  "status": "NO_MEANINGFUL_DIFFERENCE",
+  "note": "val MAE within 0.15 kW of parent (-0.0598)",
+  "parent_decision": "user, 2026-12-13",
+  "parent_promoted_by_tool": false,
+  "slice_bootstrap": "not_supported",
+  "slices": {
+    "val": {
+      "delivered": {
+        "rows": 314308,
+        "mae": 36.7321
+      },
+      "stopped": {
+        "child_rows": 6476,
+        "parent_rows": 6476,
+        "child_mae": 14.9529,
+        "parent_mae": 16.184
+      },
+      "derated": {
+        "child_rows": 217,
+        "parent_rows": 217,
+        "child_mae": 441.2559,
+        "parent_mae": 510.2901
+      }
+    },
+    "test": {
+      "delivered": {
+        "rows": 52604,
+        "mae": 34.7608
+      },
+      "stopped": {
+        "child_rows": 379,
+        "parent_rows": 379,
+        "child_mae": 76.7091,
+        "parent_mae": 88.0426
+      },
+      "derated": {
+        "child_rows": 44,
+        "parent_rows": 44,
+        "child_mae": 549.1848,
+        "parent_mae": 556.7659
+      }
+    }
+  },
+  "acceptance_rule": "RULE_STATUS uses a validation delivered-MAE improvement of >= 0.15 kW and the inconsistency checks. No 0.3 kW clause. The 0.15 kW rule is the reported status, not an automatic parent gate. The parent of the next step changes only when the user says so.",
+  "parent_decision_note": "The user named exp_09 the baseline and the parent of following steps. RULE_STATUS stays NO_MEANINGFUL_DIFFERENCE. exp_09 is not given the passing status of the 0.15 kW rule.",
+  "baseline": "exp_09",
+  "best_by_rule": "exp_04"
+}

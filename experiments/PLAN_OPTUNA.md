@@ -1,5 +1,7 @@
 # Plan: Optuna tuning on ladder v2
 
+Parent rule from 2026-12-13: after a finished experiment, write `RULE_STATUS` from the 0.15 kW rule and stop. The parent of the next step changes only when the user says so. The rule is the reported status, not an automatic gate. This supersedes sentences below that continue the ladder from the last accepted experiment without asking. tune_s1 stays closed. The tune_s2 study that may run is the one in `PLAN_TUNE_S2.md`, with parent exp_09 by user decision, and it is not started here.
+
 Approved with the amendments in the next section. Those amendments replace any conflicting sentence below.
 
 ## Approved amendments

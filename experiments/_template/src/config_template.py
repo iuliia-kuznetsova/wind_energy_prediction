@@ -36,6 +36,10 @@ STAGE1_MONOTONE: dict[str, int] | None = None
 STAGE1_SAMPLE_WEIGHT = False
 STAGE1_REUSE_FROM: str | None = None
 STAGE1_PREPARED_HASH_WAIVER = False
+STAGE2_TABLES_FROM_PARENT = False
+STAGE2_VAL_FORECAST_FROM_PARENT = False
+TUNING_SOURCE: str | None = None
+TUNING_PARAMS_SHA256: str | None = None
 USE_STAGE1_CALIBRATOR = False
 USE_OUTAGE_CLF = False
 OUTAGE_MODE = "binary"
@@ -74,6 +78,8 @@ CATBOOST_PARAMS_STAGE2 = {
     "learning_rate": 0.03,
     "depth": 6,
     "l2_leaf_reg": 3.0,
+    "random_strength": 1.0,
+    "border_count": 254,
     "random_seed": RANDOM_STATE,
     "grow_policy": "SymmetricTree",
     "od_type": "Iter",

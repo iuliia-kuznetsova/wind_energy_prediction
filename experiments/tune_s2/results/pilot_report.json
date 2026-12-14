@@ -1,0 +1,74 @@
+{
+  "study": "tune_s2",
+  "complete_trials": 3,
+  "imported_trial": {
+    "number": 0,
+    "value": 36.7321,
+    "note": "imported from exp_09, not refit",
+    "metrics_sha256": "13ed4fdb8d1dc732117f94f3d0c57c89d444e364679017bc47f8918ad527e379",
+    "jan_jun_mae": 39.3154,
+    "jul_dec_mae": 34.1876,
+    "jan_jun_rows": 155966,
+    "jul_dec_rows": 158342
+  },
+  "sampled_trials": [
+    {
+      "number": 1,
+      "params": {
+        "learning_rate": 0.0754520520701671,
+        "depth": 7,
+        "l2_leaf_reg": 12.057126287443763,
+        "random_strength": 1.5751320499779735
+      },
+      "validation_mae": 37.6183,
+      "fit_seconds": 935.8888728999882,
+      "seconds_per_100_iterations": 71.11617575227874,
+      "iterations_built": 1316,
+      "best_iteration": 1214,
+      "tree_count": 1215,
+      "model_bytes": 5648836,
+      "power": {
+        "power_plan_start": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced)",
+        "power_plan_end": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced)",
+        "ac_line_start": "offline",
+        "ac_line_end": "online",
+        "cpu_mhz_samples": 43,
+        "cpu_mhz_min": 1154.0,
+        "cpu_mhz_median": 1154.0,
+        "cpu_mhz_max": 1154.0,
+        "cpu_read_error": null
+      }
+    },
+    {
+      "number": 2,
+      "params": {
+        "learning_rate": 0.05934850914813896,
+        "depth": 4,
+        "l2_leaf_reg": 1.218418650222176,
+        "random_strength": 5.3994844097874335
+      },
+      "validation_mae": 36.3742,
+      "fit_seconds": 683.3489285000105,
+      "seconds_per_100_iterations": 34.15037123938084,
+      "iterations_built": 2001,
+      "best_iteration": 1999,
+      "tree_count": 2000,
+      "model_bytes": 3618316,
+      "power": {
+        "power_plan_start": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced)",
+        "power_plan_end": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced)",
+        "ac_line_start": "online",
+        "ac_line_end": "online",
+        "cpu_mhz_samples": 33,
+        "cpu_mhz_min": 1154.0,
+        "cpu_mhz_median": 1154.0,
+        "cpu_mhz_max": 1154.0,
+        "cpu_read_error": null
+      }
+    }
+  ],
+  "mean_fit_seconds": 809.6189006999994,
+  "projected_fit_seconds_for_10_trials": 7286.570106299994,
+  "projection_note": "Trial 0 is imported and adds no fit. The projection is 9 times the mean of the measured fits. exp_04 and exp_09 both ran to iteration 1999 of 2000, so a shorter fit at a higher learning rate is a higher learning rate, not a small parameter effect.",
+  "stopped_after_pilot": true
+}

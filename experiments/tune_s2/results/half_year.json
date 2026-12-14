@@ -1,0 +1,9 @@
+{
+  "trial0_jan_jun": 39.3154,
+  "trial0_jul_dec": 34.1876,
+  "best_trial": 2,
+  "best_jan_jun": 38.6052,
+  "best_jul_dec": 34.1766,
+  "beats_trial0_both_halves": true,
+  "robust": true
+}
